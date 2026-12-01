@@ -136,12 +136,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 623ca4c9a67cb7845bfcda0a6b6c568d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  playerIndex: 1
+  playerColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+  bodyRenderers: []
   moveForce: 35
   maxSpeed: 7
   dashSpeedMultiplier: 1.8
   jumpForce: 50
-  hipDropForce: 20
-  hipDropRecoveryTime: 1
+  hipDropForce: 50
+  hipDropRecoveryTime: 0.5
   groundCheckDistance: 0.2
   groundLayer:
     serializedVersion: 2
@@ -150,7 +153,7 @@ MonoBehaviour:
   animator: {fileID: 0}
   modelTransform: {fileID: 0}
   turnSpeed: 12
-  dustEffect: {fileID: 1419766690}
+  dustEffect: {fileID: 0}
 --- !u!114 &19399102
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -472,10 +475,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92b5e04fe75bb5248a7358745d047399, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TypingManager
-  typedTextUI: {fileID: 1552669353}
+  typedTextUI: {fileID: 0}
+  turnIndicatorUI: {fileID: 0}
+  altComboUI: {fileID: 0}
+  turnFrameImage: {fileID: 0}
+  fallbackScoreUI: {fileID: 0}
+  redPlayerColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+  bluePlayerColor: {r: 0.25, g: 0.65, b: 1, a: 1}
+  neutralNextColor: {r: 1, g: 1, b: 1, a: 1}
+  baseCharScore: 100
+  altBonusPerCombo: 50
+  altMultiplierStep: 0.2
+  maxAltMultiplier: 3
   targetWordsPool:
-  - text: SaSaaAs
-  - text: DEde
+  - text: "wareware\n\u308F\u308C\u308F\u308C"
+  - text: "tare\n\u305F\u308C"
+  - text: "sarada\n\u3055\u3089\u3060"
+  - text: "wareta\n\u308F\u308C\u305F"
+  - text: "dareda\n\u3060\u308C\u3060"
   correctKeySound: {fileID: 0}
   incorrectKeySound: {fileID: 0}
   clearSound: {fileID: 0}
@@ -1065,7 +1082,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: fec5f6bc10d24554892ff65ff65da487, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -18.1
+      value: -22.9
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fec5f6bc10d24554892ff65ff65da487, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1157,7 +1174,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: fec5f6bc10d24554892ff65ff65da487, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -18.11
+      value: -22
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fec5f6bc10d24554892ff65ff65da487, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1324,13 +1341,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.33612558, y: -0, z: -0, w: 0.94181716}
-  m_LocalPosition: {x: -1.69, y: 15.92, z: -15.93}
+  m_LocalRotation: {x: 0.392095, y: -0, z: -0, w: 0.91992474}
+  m_LocalPosition: {x: -1.69, y: 24.2, z: -20.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 39.282, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 46.17, y: 0, z: 0}
 --- !u!114 &330585547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1779,12 +1796,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 623ca4c9a67cb7845bfcda0a6b6c568d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  playerIndex: 1
+  playerColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+  bodyRenderers: []
   moveForce: 35
   maxSpeed: 7
   dashSpeedMultiplier: 1.8
-  jumpForce: 50
-  hipDropForce: 20
-  hipDropRecoveryTime: 1
+  jumpForce: 30
+  hipDropForce: 50
+  hipDropRecoveryTime: 0.5
   groundCheckDistance: 0.2
   groundLayer:
     serializedVersion: 2
@@ -1793,7 +1813,7 @@ MonoBehaviour:
   animator: {fileID: 0}
   modelTransform: {fileID: 0}
   turnSpeed: 12
-  dustEffect: {fileID: 530425482}
+  dustEffect: {fileID: 0}
 --- !u!114 &372484640
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7355,7 +7375,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScoreManager
   scoreText: {fileID: 1706450527}
   comboText: {fileID: 1512286798}
+  scorePunchTarget: {fileID: 0}
+  comboPunchTarget: {fileID: 0}
   baseScorePerWord: 10
+  scorePunchScale: 1.22
+  scorePunchDuration: 0.16
+  comboPunchScale: 1.28
+  comboPunchDuration: 0.18
 --- !u!1 &805315986
 GameObject:
   m_ObjectHideFlags: 0
@@ -7899,8 +7925,8 @@ Transform:
   m_GameObject: {fileID: 868093055}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.96, y: 24.8, z: -10.6}
-  m_LocalScale: {x: 80, y: 50, z: 1}
+  m_LocalPosition: {x: -2.96, y: 24.8, z: -12.249}
+  m_LocalScale: {x: 109.98399, y: 68.74, z: 1.3748}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -7996,7 +8022,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 957725718}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 8.14}
+  m_LocalPosition: {x: 0, y: 0, z: 12.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -8005,7 +8031,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: -0.14, y: 5.71}
+  m_AnchoredPosition: {x: -0.14, y: 8.9}
   m_SizeDelta: {x: 22.2, y: 8.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &996347305
@@ -8820,9 +8846,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FanZone
   fanOrigin: {fileID: 0}
   useObjectForward: 1
-  customWindDirection: {x: 0, y: 0, z: 100}
-  maxWindSpeed: 14
-  maxDistance: 50
+  customWindDirection: {x: 0, y: 0, z: 200}
+  maxWindSpeed: 8
+  maxDistance: 100
   falloffCurve:
     serializedVersion: 2
     m_Curve:
@@ -8870,8 +8896,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 60, y: 20, z: 50}
-  m_Center: {x: 0, y: 0, z: 26}
+  m_Size: {x: 60, y: 20, z: 80}
+  m_Center: {x: 0, y: 0, z: 40}
 --- !u!23 &1388251054
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -8938,7 +8964,7 @@ Transform:
   m_GameObject: {fileID: 1388251051}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 30.61, y: 6.7, z: -1.1}
+  m_LocalPosition: {x: 32.3, y: 6.7, z: -1.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14519,8 +14545,8 @@ Transform:
   m_GameObject: {fileID: 1646154296}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.96, y: 24.8, z: 8.78}
-  m_LocalScale: {x: 80, y: 50, z: 1}
+  m_LocalPosition: {x: -2.96, y: 24.8, z: 14.394}
+  m_LocalScale: {x: 109.98399, y: 68.74, z: 1.3748}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -14631,8 +14657,8 @@ Transform:
   m_GameObject: {fileID: 1663882813}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -25.4, y: 24.8, z: -6.2}
-  m_LocalScale: {x: 80, y: 50, z: 1}
+  m_LocalPosition: {x: -33.81, y: 24.8, z: -6.2}
+  m_LocalScale: {x: 109.98399, y: 68.74, z: 1.3748}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -15065,12 +15091,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 623ca4c9a67cb7845bfcda0a6b6c568d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  playerIndex: 1
+  playerColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+  bodyRenderers: []
   moveForce: 35
   maxSpeed: 7
   dashSpeedMultiplier: 1.8
   jumpForce: 10
-  hipDropForce: 20
-  hipDropRecoveryTime: 1
+  hipDropForce: 50
+  hipDropRecoveryTime: 0.5
   groundCheckDistance: 0.2
   groundLayer:
     serializedVersion: 2
@@ -15308,8 +15337,8 @@ Transform:
   m_GameObject: {fileID: 1824304448}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 25, y: 24.8, z: -6.2}
-  m_LocalScale: {x: 80, y: 50, z: 1}
+  m_LocalPosition: {x: 35.479, y: 24.8, z: -6.2}
+  m_LocalScale: {x: 109.98399, y: 68.74, z: 1.3748}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -15672,8 +15701,8 @@ Transform:
   m_GameObject: {fileID: 2041138964}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.26, y: 0.07, z: -0.6}
-  m_LocalScale: {x: 51.597492, y: 1.0491414, z: 19.819008}
+  m_LocalPosition: {x: -0.26, y: -0.2541, z: -0.6}
+  m_LocalScale: {x: 66.92195, y: 1.3607365, z: 25.705254}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -16504,8 +16533,8 @@ Transform:
   m_GameObject: {fileID: 919132147794649022}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -1.4878, y: 0.52325, z: -0.80127}
-  m_LocalScale: {x: 108.792, y: 72.528, z: 108.792}
+  m_LocalPosition: {x: -1.8524, y: 0.33376, z: -0.86104}
+  m_LocalScale: {x: 141.10323, y: 94.06882, z: 141.10323}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5952537247846962242}
@@ -22112,7 +22141,6 @@ SceneRoots:
   - {fileID: 957725722}
   - {fileID: 106844802}
   - {fileID: 56315913}
-  - {fileID: 2041138968}
   - {fileID: 281409267}
   - {fileID: 1829807589}
   - {fileID: 716027837}
@@ -22121,6 +22149,7 @@ SceneRoots:
   - {fileID: 1824304452}
   - {fileID: 1663882817}
   - {fileID: 805315988}
+  - {fileID: 2041138968}
   - {fileID: 543450651712111876}
   - {fileID: 281864495}
   - {fileID: 324779961}

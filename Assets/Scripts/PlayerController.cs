@@ -11,6 +11,16 @@ public class PlayerController : MonoBehaviour
     private CapsuleCollider col;
     private PlayerInput playerInput;
 
+    [Header("マルチプレイ識別（1=赤, 2=青）")]
+    [Tooltip("1 = 赤プレイヤー, 2 = 青プレイヤー")]
+    [SerializeField] private int playerIndex = 1;
+    [SerializeField] private Color playerColor = new Color(1.0f, 0.25f, 0.25f);
+    [Tooltip("プレイヤーカラーを反映するRenderer（任意）")]
+    [SerializeField] private Renderer[] bodyRenderers;
+
+    public int PlayerIndex => playerIndex;
+    public Color PlayerColor => playerColor;
+
     [Header("移動設定")]
     public float moveForce = 35f;
     public float maxSpeed = 7f;
@@ -73,6 +83,28 @@ public class PlayerController : MonoBehaviour
         if (modelTransform == null && animator != null)
         {
             modelTransform = animator.transform;
+        }
+
+        ApplyPlayerColor();
+    }
+
+    public void SetPlayerIdentity(int index, Color color)
+    {
+        playerIndex = index;
+        playerColor = color;
+        ApplyPlayerColor();
+    }
+
+    private void ApplyPlayerColor()
+    {
+        if (bodyRenderers == null) return;
+
+        foreach (var rend in bodyRenderers)
+        {
+            if (rend != null && rend.material != null)
+            {
+                rend.material.color = playerColor;
+            }
         }
     }
 

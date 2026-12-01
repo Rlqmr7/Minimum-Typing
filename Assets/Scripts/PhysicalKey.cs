@@ -18,6 +18,7 @@ public class PhysicalKey : MonoBehaviour
     private Vector3 defaultLocalPos;
     private Vector3 pressedLocalPos;
     private bool isPressed = false;
+    private PlayerController lastHitPlayer;
 
     void Start()
     {
@@ -46,6 +47,11 @@ public class PhysicalKey : MonoBehaviour
     private void OnCollisionEnter(Collision collision)
     {
         PlayerController player = collision.gameObject.GetComponent<PlayerController>();
+        if (player == null)
+        {
+            player = collision.gameObject.GetComponentInParent<PlayerController>();
+        }
+
         if (player != null)
         {
             // 乗っている間は常に光らせる
@@ -54,10 +60,11 @@ public class PhysicalKey : MonoBehaviour
             // 完全に「ヒップドロップ中」かつ「上から踏んだ場合」の判定
             if (player.IsHipDropping && collision.transform.position.y > transform.position.y + 0.05f)
             {
+                lastHitPlayer = player;
                 PressKey();
                 player.EndHipDrop();
 
-                Rigidbody playerRb = collision.gameObject.GetComponent<Rigidbody>();
+                Rigidbody playerRb = player.GetComponent<Rigidbody>();
                 if (playerRb != null)
                 {
                     playerRb.linearVelocity = new Vector3(playerRb.linearVelocity.x, bounceVelocity, playerRb.linearVelocity.z);
@@ -70,6 +77,11 @@ public class PhysicalKey : MonoBehaviour
     private void OnCollisionExit(Collision collision)
     {
         PlayerController player = collision.gameObject.GetComponent<PlayerController>();
+        if (player == null)
+        {
+            player = collision.gameObject.GetComponentInParent<PlayerController>();
+        }
+
         if (player != null)
         {
             // 離れたら光を消す
@@ -99,7 +111,7 @@ public class PhysicalKey : MonoBehaviour
         {
             StartCoroutine(PressRoutine());
 
-            // ★ ShiftキーがONかどうかで大文字・小文字を動的に切り替える
+            // ShiftキーがONかどうかで大文字・小文字を動的に切り替える
             char charToSend = keyValue;
             if (ShiftKey.IsShiftPressed)
             {
@@ -112,10 +124,10 @@ public class PhysicalKey : MonoBehaviour
                 Debug.Log($"<color=green>【文字入力 (小文字)】 キー [{charToSend}] がヒップドロップで押されました！ (Shift: OFF)</color>");
             }
 
-            // TypingManager に送信してUIの判定を進める
+            // TypingManager に送信してUIの判定を進める（踏んだプレイヤー情報も渡す）
             if (TypingManager.Instance != null)
             {
-                TypingManager.Instance.AppendChar(charToSend);
+                TypingManager.Instance.AppendChar(charToSend, lastHitPlayer);
             }
         }
     }
