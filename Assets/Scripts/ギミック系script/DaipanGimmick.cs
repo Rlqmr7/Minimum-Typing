@@ -96,6 +96,8 @@ public class DaipanGimmick : MonoBehaviour
     private bool isWarningActive = false;
     private float lastImpactTime = -999f;
 
+    public bool IsWarningActive => isWarningActive;
+
     private void Awake()
     {
         if (cameraTransform != null)
@@ -163,6 +165,61 @@ public class DaipanGimmick : MonoBehaviour
         {
             StopCoroutine(repeatCoroutine);
             repeatCoroutine = null;
+        }
+    }
+
+    public void CancelCurrentDaipan()
+    {
+        if (!isWarningActive)
+        {
+            Debug.Log("警告中ではないためキャンセルできません");
+            return;
+        }
+
+        Debug.Log("<color=cyan>【台パンキャンセル成功】1P・2Pの連携で台パンを阻止！</color>");
+
+        if (repeatCoroutine != null)
+        {
+            StopCoroutine(repeatCoroutine);
+            repeatCoroutine = null;
+        }
+        if (delayCoroutine != null)
+        {
+            StopCoroutine(delayCoroutine);
+            delayCoroutine = null;
+        }
+        if (handHideCoroutine != null)
+        {
+            StopCoroutine(handHideCoroutine);
+            handHideCoroutine = null;
+        }
+
+        EndWarningImmediate();
+        RestoreColliderCenterImmediately();
+        RestoreHandPositionImmediately();
+        SetHandVisible(false);
+
+        if (autoRepeatDaipan && isActiveAndEnabled)
+        {
+            repeatCoroutine = StartCoroutine(RestartAfterCancelCoroutine());
+        }
+    }
+
+    private IEnumerator RestartAfterCancelCoroutine()
+    {
+        float handLead = Mathf.Max(0f, handAppearLeadTime);
+        float totalLeadBeforeImpact = handLead + Mathf.Max(0f, warningLeadTime);
+
+        while (true)
+        {
+            float minWait = Mathf.Max(0.2f, Mathf.Min(minDaipanInterval, maxDaipanInterval));
+            float maxWait = Mathf.Max(minWait, Mathf.Max(minDaipanInterval, maxDaipanInterval));
+            float waitTime = Random.Range(minWait, maxWait);
+
+            Debug.Log($"キャンセル後の次の台パンまで {waitTime:F2} 秒待機");
+            yield return StartCoroutine(WaitWithWarningAndHandAppear(waitTime, handLead, totalLeadBeforeImpact));
+
+            TriggerDaipanAnimation();
         }
     }
 
