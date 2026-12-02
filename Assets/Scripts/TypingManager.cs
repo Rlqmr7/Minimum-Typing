@@ -13,6 +13,20 @@ public class TypingManager : MonoBehaviour
     [Tooltip("ScoreManagerが無い場合のフォールバック用スコアUI（任意）")]
     public TextMeshProUGUI fallbackScoreUI;
 
+    [Header("次のキーの光の柱ガイド設定（1本使い回し）")]
+    [Tooltip("次の文字に対応するキーの上に柱型の光を表示するか")]
+    public bool showNextKeyBeam = true;
+    [Tooltip("シーンに1つだけ置く使い回し用の光の柱")]
+    public GameObject sharedGuideBeam;
+    [Tooltip("柱の色を変えるRenderer（未指定ならsharedGuideBeamから自動取得）")]
+    public Renderer sharedBeamRenderer;
+    [Tooltip("キー座標から上へずらす高さオフセット")]
+    public float beamYOffset = 0.25f;
+    [Tooltip("担当プレイヤー（1P赤/2P青）の色を柱にも反映するか")]
+    public bool tintBeamByAssignedPlayer = true;
+    [Tooltip("柱の透明度（0〜1）")]
+    [Range(0.05f, 1f)] public float beamAlpha = 0.45f;
+
     [Header("プレイヤーカラー（1=赤, 2=青）")]
     public Color redPlayerColor = new Color(1.0f, 0.25f, 0.25f);
     public Color bluePlayerColor = new Color(0.25f, 0.65f, 1.0f);
@@ -70,12 +84,99 @@ public class TypingManager : MonoBehaviour
     private int alternatingCombo = 0;
     private int localFallbackScore = 0;
 
+    // 小文字キー文字 -> PhysicalKey の対応表
+    private readonly Dictionary<char, PhysicalKey> keyMap = new Dictionary<char, PhysicalKey>();
+
     void Awake()
     {
         if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        else
+        {
+            Destroy(gameObject);
+            return;
+        }
 
         audioSource = GetComponent<AudioSource>();
+
+        if (sharedGuideBeam != null && sharedBeamRenderer == null)
+        {
+            sharedBeamRenderer = sharedGuideBeam.GetComponentInChildren<Renderer>();
+        }
+
+        BuildKeyMap();
+        HideSharedBeam();
+    }
+
+    private void BuildKeyMap()
+    {
+        keyMap.Clear();
+        PhysicalKey[] keys = FindObjectsByType<PhysicalKey>(FindObjectsSortMode.None);
+
+        foreach (PhysicalKey key in keys)
+        {
+            if (key == null) continue;
+            char c = char.ToLowerInvariant(key.keyValue);
+            if (!keyMap.ContainsKey(c))
+            {
+                keyMap.Add(c, key);
+            }
+        }
+    }
+
+    private void HideSharedBeam()
+    {
+        if (sharedGuideBeam != null)
+        {
+            sharedGuideBeam.SetActive(false);
+        }
+    }
+
+    private void UpdateNextKeyBeam()
+    {
+        if (sharedGuideBeam == null) return;
+
+        if (!showNextKeyBeam || string.IsNullOrEmpty(typingTargetWord) || nextCharIndex >= typingTargetWord.Length)
+        {
+            HideSharedBeam();
+            return;
+        }
+
+        if (keyMap.Count == 0)
+        {
+            BuildKeyMap();
+        }
+
+        char targetChar = char.ToLowerInvariant(typingTargetWord[nextCharIndex]);
+        if (!keyMap.TryGetValue(targetChar, out PhysicalKey targetKey) || targetKey == null)
+        {
+            HideSharedBeam();
+            return;
+        }
+
+        // ターゲットキーの真上へ移動
+        sharedGuideBeam.transform.position = targetKey.transform.position + new Vector3(0f, beamYOffset, 0f);
+
+        // 担当プレイヤーの色を反映
+        if (tintBeamByAssignedPlayer && sharedBeamRenderer != null)
+        {
+            int owner = (charAssignedPlayers != null && nextCharIndex < charAssignedPlayers.Length)
+                ? charAssignedPlayers[nextCharIndex]
+                : 0;
+
+            Color c = (owner == 1 || owner == 2) ? GetPlayerColor(owner) : Color.cyan;
+            c.a = beamAlpha;
+
+            if (sharedBeamRenderer.material.HasProperty("_BaseColor"))
+            {
+                sharedBeamRenderer.material.SetColor("_BaseColor", c);
+            }
+            else if (sharedBeamRenderer.material.HasProperty("_Color"))
+            {
+                sharedBeamRenderer.material.color = c;
+            }
+        }
+
+        sharedGuideBeam.SetActive(true);
     }
 
     void Start()
@@ -265,6 +366,8 @@ public class TypingManager : MonoBehaviour
 
     void UpdateUI()
     {
+        UpdateNextKeyBeam();
+
         if (typedTextUI != null && !string.IsNullOrEmpty(typingTargetWord))
         {
             StringBuilder sb = new StringBuilder();

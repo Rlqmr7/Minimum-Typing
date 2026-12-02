@@ -1,5 +1,5 @@
-using UnityEngine;
 using System.Collections;
+using UnityEngine;
 
 public class PhysicalKey : MonoBehaviour
 {
@@ -14,6 +14,10 @@ public class PhysicalKey : MonoBehaviour
     public Renderer keyRenderer;       // 色を変えるRenderer（未指定なら自動取得）
     public Material normalMaterial;    // 通常時のマテリアル
     public Material emissionMaterial;  // 光っている時のマテリアル
+
+    [Header("次のキーガイド（光の柱）設定")]
+    public GameObject guideBeamObject; // このキーの上に立てる柱オブジェクト（Colliderオフ推奨）
+    public Renderer guideBeamRenderer; // 柱の色を変える場合のRenderer（未指定なら自動取得）
 
     private Vector3 defaultLocalPos;
     private Vector3 pressedLocalPos;
@@ -41,6 +45,41 @@ public class PhysicalKey : MonoBehaviour
 
         defaultLocalPos = visualMesh.localPosition;
         pressedLocalPos = defaultLocalPos - new Vector3(0, pressDepth, 0);
+
+        // 開始時はガイド柱を非表示にしておく
+        if (guideBeamObject != null)
+        {
+            guideBeamObject.SetActive(false);
+        }
+    }
+
+    public void SetGuideBeam(bool active, Color color, float alpha = 0.45f, bool applyColor = true)
+    {
+        if (guideBeamObject == null) return;
+
+        if (active && applyColor)
+        {
+            Renderer targetRenderer = guideBeamRenderer != null
+                ? guideBeamRenderer
+                : guideBeamObject.GetComponentInChildren<Renderer>();
+
+            if (targetRenderer != null)
+            {
+                Color c = color;
+                c.a = alpha;
+
+                if (targetRenderer.material.HasProperty("_BaseColor"))
+                {
+                    targetRenderer.material.SetColor("_BaseColor", c);
+                }
+                else if (targetRenderer.material.HasProperty("_Color"))
+                {
+                    targetRenderer.material.color = c;
+                }
+            }
+        }
+
+        guideBeamObject.SetActive(active);
     }
 
     // プレイヤーがキーに乗ったとき
