@@ -20682,7 +20682,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameTimer
   timerText: {fileID: 773988953}
-  timeLimit: 120
+  timeLimit: 150
 --- !u!4 &1520230947
 Transform:
   m_ObjectHideFlags: 0
@@ -23556,7 +23556,7 @@ MonoBehaviour:
   triggerOnDeskContact: 1
   deskTag: Desk
   impactCooldown: 0.2
-  stunDuration: 1
+  stunDuration: 3
 --- !u!54 &1959641576
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -23847,7 +23847,7 @@ Transform:
   m_GameObject: {fileID: 1981285724}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 1.38, y: 0.77487, z: 0.61}
+  m_LocalPosition: {x: 1.38, y: 0.77487, z: 1.44}
   m_LocalScale: {x: 84.00405, y: 56.002705, z: 84.00405}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -25326,23 +25326,23 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1088186780}
-  - {fileID: 78052655}
   - {fileID: 634638685}
+  - {fileID: 8104361}
+  - {fileID: 1520230947}
   - {fileID: 1275952079}
   - {fileID: 1250853683}
   - {fileID: 949495434}
-  - {fileID: 1520230947}
   - {fileID: 1240664771}
-  - {fileID: 1206793014}
   - {fileID: 436569926}
   - {fileID: 2061564673}
   - {fileID: 1212211219}
-  - {fileID: 8104361}
-  - {fileID: 804913045}
-  - {fileID: 1608366584}
   - {fileID: 1981285725}
+  - {fileID: 1608366584}
+  - {fileID: 804913045}
+  - {fileID: 1206793014}
   - {fileID: 1370546562}
+  - {fileID: 78052655}
+  - {fileID: 355556658}
   - {fileID: 708935741}
   - {fileID: 1804257640}
   - {fileID: 1348582559}
-  - {fileID: 355556658}

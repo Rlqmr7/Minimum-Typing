@@ -12772,7 +12772,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameTimer
   timerText: {fileID: 119734615}
-  timeLimit: 120
+  timeLimit: 150
 --- !u!4 &976923611
 Transform:
   m_ObjectHideFlags: 0
@@ -14332,7 +14332,7 @@ MonoBehaviour:
   autoRepeatDaipan: 1
   minDaipanInterval: 20
   maxDaipanInterval: 25
-  startDelay: 30
+  startDelay: 2
   handAnimator: {fileID: 1204262603}
   daipanTriggerName: Daipan
   warningLeadTime: 1
@@ -14387,7 +14387,7 @@ MonoBehaviour:
   triggerOnDeskContact: 1
   deskTag: Desk
   impactCooldown: 0.2
-  stunDuration: 1
+  stunDuration: 3
 --- !u!54 &1204262601
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -25407,10 +25407,10 @@ PrefabInstance:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 56315913}
   - {fileID: 330585546}
   - {fileID: 410087041}
   - {fileID: 1526849554}
+  - {fileID: 56315913}
   - {fileID: 976923611}
   - {fileID: 1727556444}
   - {fileID: 221120721}
