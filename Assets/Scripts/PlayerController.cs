@@ -26,6 +26,20 @@ public class PlayerController : MonoBehaviour
     public float maxSpeed = 7f;
     public float dashSpeedMultiplier = 1.8f;
 
+    [Header("キャラ単体デバフ設定")]
+    [Tooltip("チェックを入れるとこのキャラに常時速度デバフを掛ける")]
+    public bool enablePermanentDebuff = false;
+    [Tooltip("常時デバフ時の移動速度倍率（例: 0.6 = 60%の速度）")]
+    [Range(0.1f, 1.5f)]
+    public float permanentSpeedMultiplier = 0.6f;
+    [Tooltip("デバフ中にキャラの色を変えるか")]
+    public bool tintOnDebuff = true;
+    public Color debuffTint = new Color(0.55f, 0.35f, 0.85f);
+
+    private float slowDebuffTimer = 0f;
+    private float timedSlowMultiplier = 1f;
+    private bool lastDebuffVisualState = false;
+
     [Header("ジャンプ・ヒップドロップ設定")]
     public float jumpForce = 8f;
     public float hipDropForce = 50f;
@@ -57,6 +71,7 @@ public class PlayerController : MonoBehaviour
     public bool IsGrounded => isGrounded;
     public bool IsDashing => isDashing;
     public bool IsStunned => stunTimer > 0f;
+    public bool IsDebuffed => enablePermanentDebuff || slowDebuffTimer > 0f;
 
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
     private static readonly int IsHipDroppingHash = Animator.StringToHash("IsHipDropping");
@@ -85,6 +100,7 @@ public class PlayerController : MonoBehaviour
             modelTransform = animator.transform;
         }
 
+        lastDebuffVisualState = IsDebuffed;
         ApplyPlayerColor();
     }
 
@@ -99,28 +115,71 @@ public class PlayerController : MonoBehaviour
     {
         if (bodyRenderers == null) return;
 
+        Color targetColor = (tintOnDebuff && IsDebuffed) ? debuffTint : playerColor;
+
         foreach (var rend in bodyRenderers)
         {
             if (rend != null && rend.material != null)
             {
-                rend.material.color = playerColor;
+                rend.material.color = targetColor;
             }
         }
     }
 
-    // PlayerInput コンポーネントから自動で呼ばれる（Move アクション用）
+    /// <summary>
+    /// キャラ単体の常時デバフをスクリプトから切り替える
+    /// </summary>
+    public void SetPermanentDebuff(bool enabled, float multiplier = -1f)
+    {
+        enablePermanentDebuff = enabled;
+        if (multiplier > 0f)
+        {
+            permanentSpeedMultiplier = Mathf.Clamp(multiplier, 0.1f, 1.5f);
+        }
+        RefreshDebuffVisual();
+    }
+
+    /// <summary>
+    /// 時間制限つきの速度低下デバフをキャラに直接掛ける
+    /// </summary>
+    public void ApplyTimedSlowDebuff(float duration, float speedMultiplier = 0.6f)
+    {
+        if (duration <= 0f) return;
+
+        float mult = Mathf.Clamp(speedMultiplier, 0.1f, 1.5f);
+        timedSlowMultiplier = (slowDebuffTimer > 0f) ? Mathf.Min(timedSlowMultiplier, mult) : mult;
+        slowDebuffTimer = Mathf.Max(slowDebuffTimer, duration);
+        RefreshDebuffVisual();
+    }
+
+    public void ClearDebuffs()
+    {
+        enablePermanentDebuff = false;
+        slowDebuffTimer = 0f;
+        timedSlowMultiplier = 1f;
+        RefreshDebuffVisual();
+    }
+
+    private void RefreshDebuffVisual()
+    {
+        bool current = IsDebuffed;
+        if (current != lastDebuffVisualState)
+        {
+            lastDebuffVisualState = current;
+            ApplyPlayerColor();
+        }
+    }
+
     public void OnMove(InputValue value)
     {
         Vector2 rawInput = value.Get<Vector2>();
         moveInput = rawInput.magnitude < 0.05f ? Vector2.zero : rawInput;
     }
 
-    // PlayerInput コンポーネントから自動で呼ばれる（Jump アクション用）
     public void OnJump(InputValue value)
     {
         if (!value.isPressed || recoveryTimer > 0f || stunTimer > 0f) return;
 
-        // 接地中かつヒップドロップ中でないときだけジャンプ
         if (isGrounded && !isHipDropping && jumpLockTimer <= 0f)
         {
             isGrounded = false;
@@ -134,12 +193,10 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // PlayerInput コンポーネントから自動で呼ばれる（HipDrop / ZR アクション用）
     public void OnHipDrop(InputValue value)
     {
         if (!value.isPressed || recoveryTimer > 0f || stunTimer > 0f) return;
 
-        // 空中かつヒップドロップ中でないときだけヒップドロップ開始
         if (!isGrounded && !isHipDropping)
         {
             StartHipDrop();
@@ -148,10 +205,8 @@ public class PlayerController : MonoBehaviour
 
     public void OnDash(InputValue value)
     {
-        // ダッシュボタン単体押下時の拡張用
     }
 
-    // FanZone など外部ギミックから風速度を加算する
     public void AddExternalWind(Vector3 windVelocity)
     {
         externalWindVelocity += windVelocity;
@@ -174,6 +229,17 @@ public class PlayerController : MonoBehaviour
             jumpLockTimer -= Time.deltaTime;
         }
 
+        if (slowDebuffTimer > 0f)
+        {
+            slowDebuffTimer -= Time.deltaTime;
+            if (slowDebuffTimer <= 0f)
+            {
+                slowDebuffTimer = 0f;
+                timedSlowMultiplier = 1f;
+            }
+        }
+
+        RefreshDebuffVisual();
         CheckGrounded();
         UpdateModelRotationAndAnimation();
     }
@@ -229,9 +295,12 @@ public class PlayerController : MonoBehaviour
             isDashing = Keyboard.current.shiftKey.isPressed;
         }
 
-        float currentMaxSpeed = isDashing ? maxSpeed * dashSpeedMultiplier : maxSpeed;
+        float debuffMult = 1f;
+        if (enablePermanentDebuff) debuffMult *= permanentSpeedMultiplier;
+        if (slowDebuffTimer > 0f) debuffMult *= timedSlowMultiplier;
 
-        // プレイヤーの移動入力と扇風機の風速度を合成
+        float currentMaxSpeed = maxSpeed * debuffMult * (isDashing ? dashSpeedMultiplier : 1f);
+
         Vector3 inputVelocity = new Vector3(moveInput.x * currentMaxSpeed, 0f, moveInput.y * currentMaxSpeed);
         Vector3 targetVelocity = inputVelocity + new Vector3(externalWindVelocity.x, 0f, externalWindVelocity.z);
 
@@ -240,7 +309,6 @@ public class PlayerController : MonoBehaviour
 
         rb.AddForce(velocityChange, ForceMode.VelocityChange);
 
-        // 上方向の風（上昇気流）がある場合の加算
         if (externalWindVelocity.y > 0.01f)
         {
             rb.AddForce(Vector3.up * externalWindVelocity.y, ForceMode.Acceleration);
@@ -297,7 +365,6 @@ public class PlayerController : MonoBehaviour
         rb.linearVelocity = vel;
     }
 
-    // PhysicalKey.cs から呼ばれる終了処理
     public void EndHipDrop()
     {
         if (isHipDropping)
@@ -319,7 +386,6 @@ public class PlayerController : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        // PhysicalKey 以外の地面・床にヒップドロップ着地したときの処理
         if (isHipDropping && collision.gameObject.GetComponent<PhysicalKey>() == null)
         {
             EndHipDropProcess();
