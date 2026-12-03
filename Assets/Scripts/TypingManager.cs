@@ -295,17 +295,23 @@ public class TypingManager : MonoBehaviour
         AppendChar(c, null);
     }
 
-    // プレイヤー情報付き判定（成功/失敗）
+    // プレイヤー情報付き判定（押した瞬間にポイント即反映）
     public void AppendChar(char c, PlayerController typist)
     {
         if (string.IsNullOrEmpty(typingTargetWord) || nextCharIndex >= typingTargetWord.Length) return;
+
+        int typistIndex = typist != null ? typist.PlayerIndex : 0;
+
+        // 押した瞬間に ScoreManager へポイント反映（1P=5pt, 2P=2pt など）
+        if (ScoreManager.Instance != null)
+        {
+            ScoreManager.Instance.AddScoreOnChar(typistIndex);
+        }
 
         bool isCharMatch = (c == typingTargetWord[nextCharIndex]);
         int requiredPlayer = (charAssignedPlayers != null && nextCharIndex < charAssignedPlayers.Length)
             ? charAssignedPlayers[nextCharIndex]
             : 0;
-
-        int typistIndex = typist != null ? typist.PlayerIndex : 0;
 
         // 担当カラーが指定されている場合、正しい色のプレイヤーかチェック
         bool isPlayerMatch = true;

@@ -14,10 +14,23 @@ public class ScoreManager : MonoBehaviour
     [Tooltip("コンボ更新時に拡大させる対象（空ならcomboTextを使う）")]
     public RectTransform comboPunchTarget;
 
+    [Header("押した瞬間のポイント設定")]
+    [Tooltip("1Pがキーを押した瞬間の獲得ポイント")]
+    public int p1PointsOnPress = 5;
+    [Tooltip("2Pがキーを押した瞬間の獲得ポイント")]
+    public int p2PointsOnPress = 2;
+    [Tooltip("その他のプレイヤー番号（3P以降や未指定時）の獲得ポイント")]
+    public int defaultOtherPlayerPointsOnPress = 1;
+    [Tooltip("押した瞬間のポイントにコンボ倍率を掛けるか（falseなら1P=5, 2P=2をそのまま加算）")]
+    public bool multiplyByComboOnPress = false;
+    [Tooltip("押した瞬間にコンボも増やすか")]
+    public bool incrementComboOnPress = true;
+
     [Header("スコア・コンボ設定")]
     private int currentScore = 0;
     private int comboCount = 0;              // 現在のコンボ数
-    public int baseScorePerWord = 10;        // 1単語あたりの基本スコア
+    [Tooltip("単語クリア時の追加ボーナス（押した瞬間に反映するなら0でもOK）")]
+    public int baseScorePerWord = 0;        // 1単語あたりの追加スコア
 
     [Header("ポップ演出設定")]
     [SerializeField] private float scorePunchScale = 1.22f;
@@ -74,17 +87,48 @@ public class ScoreManager : MonoBehaviour
         UpdateUI(animateScore: false, animateCombo: false);
     }
 
-    // 単語クリア時に呼ばれる（コンボを加算してスコアを増やす）
-    public void AddScoreOnClear()
+    /// <summary>
+    /// キーを押した瞬間に呼ぶ（1P=5pt, 2P=2pt などプレイヤー別に即加算）
+    /// </summary>
+    public void AddScoreOnChar(int playerIndex)
     {
-        comboCount++; // コンボ増加
+        if (incrementComboOnPress)
+        {
+            comboCount++;
+        }
 
-        // コンボ数に応じたスコア計算（例: 1コンボ目=10点, 2コンボ目=20点...）
-        int earnedScore = baseScorePerWord * comboCount;
+        int basePoints = GetPointsForPlayer(playerIndex);
+        int multiplier = multiplyByComboOnPress ? Mathf.Max(1, comboCount) : 1;
+        int earnedScore = basePoints * multiplier;
         currentScore += earnedScore;
 
-        Debug.Log($"単語クリア！ {comboCount}コンボ！ 獲得スコア: {earnedScore} (合計: {currentScore})");
-        UpdateUI(animateScore: true, animateCombo: comboCount > 1);
+        Debug.Log($"キー押下即反映！({playerIndex}P) +{earnedScore}pt / {comboCount}コンボ (合計: {currentScore})");
+        UpdateUI(animateScore: true, animateCombo: incrementComboOnPress && comboCount > 1);
+    }
+
+    private int GetPointsForPlayer(int playerIndex)
+    {
+        switch (playerIndex)
+        {
+            case 1:
+                return p1PointsOnPress;
+            case 2:
+                return p2PointsOnPress;
+            default:
+                return defaultOtherPlayerPointsOnPress;
+        }
+    }
+
+    // 単語クリア時に呼ばれる（追加ボーナスがある場合に使う）
+    public void AddScoreOnClear()
+    {
+        if (baseScorePerWord <= 0) return;
+
+        int earnedScore = multiplyByComboOnPress ? baseScorePerWord * Mathf.Max(1, comboCount) : baseScorePerWord;
+        currentScore += earnedScore;
+
+        Debug.Log($"単語クリアボーナス！ +{earnedScore}pt (合計: {currentScore})");
+        UpdateUI(animateScore: true, animateCombo: false);
     }
 
     // 不正解のときにコンボをリセットする
