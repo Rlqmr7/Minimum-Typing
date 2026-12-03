@@ -23556,7 +23556,7 @@ MonoBehaviour:
   triggerOnDeskContact: 1
   deskTag: Desk
   impactCooldown: 0.2
-  stunDuration: 3
+  stunDuration: 2
 --- !u!54 &1959641576
 Rigidbody:
   m_ObjectHideFlags: 0
