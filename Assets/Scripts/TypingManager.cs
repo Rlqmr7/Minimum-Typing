@@ -16,6 +16,8 @@ public class TypingManager : MonoBehaviour
     [Header("次のキーの光の柱ガイド設定（1本使い回し）")]
     [Tooltip("次の文字に対応するキーの上に柱型の光を表示するか")]
     public bool showNextKeyBeam = true;
+    [Tooltip("1P（赤）のときはガイド柱を表示せず、2P（青）のときだけ表示するか")]
+    public bool hideBeamForPlayer1 = true;
     [Tooltip("シーンに1つだけ置く使い回し用の光の柱")]
     public GameObject sharedGuideBeam;
     [Tooltip("柱の色を変えるRenderer（未指定ならsharedGuideBeamから自動取得）")]
@@ -26,6 +28,8 @@ public class TypingManager : MonoBehaviour
     public bool tintBeamByAssignedPlayer = true;
     [Tooltip("柱の透明度（0〜1）")]
     [Range(0.05f, 1f)] public float beamAlpha = 0.45f;
+    [Tooltip("Emissionが有効な場合の強さ倍率（白飛び防止用）")]
+    [Range(0f, 3f)] public float emissionIntensity = 0.8f;
 
     [Header("プレイヤーカラー（1=赤, 2=青）")]
     public Color redPlayerColor = new Color(1.0f, 0.25f, 0.25f);
@@ -141,6 +145,18 @@ public class TypingManager : MonoBehaviour
             return;
         }
 
+        // 先に次の文字の担当プレイヤー（1 = 赤, 2 = 青）を確認
+        int owner = (charAssignedPlayers != null && nextCharIndex < charAssignedPlayers.Length)
+            ? charAssignedPlayers[nextCharIndex]
+            : 0;
+
+        // 1P（赤）のときはガイドを出さない設定なら非表示にして終了
+        if (hideBeamForPlayer1 && owner == 1)
+        {
+            HideSharedBeam();
+            return;
+        }
+
         if (keyMap.Count == 0)
         {
             BuildKeyMap();
@@ -153,26 +169,40 @@ public class TypingManager : MonoBehaviour
             return;
         }
 
-        // ターゲットキーの真上へ移動
-        sharedGuideBeam.transform.position = targetKey.transform.position + new Vector3(0f, beamYOffset, 0f);
+        // ターゲットキーの「見た目（Mesh/Collider）の中心」の真上へ移動
+        Vector3 basePos = targetKey.transform.position;
+        if (targetKey.keyRenderer != null)
+        {
+            basePos = targetKey.keyRenderer.bounds.center;
+        }
+        else if (targetKey.visualMesh != null)
+        {
+            basePos = targetKey.visualMesh.position;
+        }
+
+        sharedGuideBeam.transform.position = basePos + new Vector3(0f, beamYOffset, 0f);
 
         // 担当プレイヤーの色を反映
         if (tintBeamByAssignedPlayer && sharedBeamRenderer != null)
         {
-            int owner = (charAssignedPlayers != null && nextCharIndex < charAssignedPlayers.Length)
-                ? charAssignedPlayers[nextCharIndex]
-                : 0;
-
             Color c = (owner == 1 || owner == 2) ? GetPlayerColor(owner) : Color.cyan;
-            c.a = beamAlpha;
+            Color baseCol = c;
+            baseCol.a = beamAlpha;
 
-            if (sharedBeamRenderer.material.HasProperty("_BaseColor"))
+            Material mat = sharedBeamRenderer.material;
+
+            if (mat.HasProperty("_BaseColor"))
             {
-                sharedBeamRenderer.material.SetColor("_BaseColor", c);
+                mat.SetColor("_BaseColor", baseCol);
             }
-            else if (sharedBeamRenderer.material.HasProperty("_Color"))
+            else if (mat.HasProperty("_Color"))
             {
-                sharedBeamRenderer.material.color = c;
+                mat.color = baseCol;
+            }
+
+            if (mat.IsKeywordEnabled("_EMISSION") && mat.HasProperty("_EmissionColor"))
+            {
+                mat.SetColor("_EmissionColor", c * emissionIntensity);
             }
         }
 
