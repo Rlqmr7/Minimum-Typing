@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
-using static NewMonoBehaviourScript;
 
 [RequireComponent(typeof(AudioSource))]
 public class TypingManager : MonoBehaviour
@@ -312,11 +311,6 @@ public class TypingManager : MonoBehaviour
     {
         if (string.IsNullOrEmpty(typingTargetWord) || nextCharIndex >= typingTargetWord.Length) return;
 
-<<<<<<< HEAD
-=======
-        int typistIndex = typist != null ? typist.PlayerIndex : 0;
-
->>>>>>> 20290c7bd5fd48bd4826fb7f8b254325653a094d
         bool isCharMatch = (c == typingTargetWord[nextCharIndex]);
         int requiredPlayer = (charAssignedPlayers != null && nextCharIndex < charAssignedPlayers.Length)
             ? charAssignedPlayers[nextCharIndex]

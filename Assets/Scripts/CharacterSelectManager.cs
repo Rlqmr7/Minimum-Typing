@@ -1,56 +1,188 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using static NewMonoBehaviourScript;
 
 public class CharacterSelectManager : MonoBehaviour
 {
     [Header("シーン遷移設定")]
-    [Tooltip("スタートボタンを押したときに移動するゲーム本編のシーン名")]
-    public string gameSceneName = "GameScene";
+    [Tooltip("ボタンを押したときに移動するシーン名（例: DifficultyScene）")]
+    public string gameSceneName = "DifficultyScene";
 
     [Header("1P（赤）のUI表示")]
     public TextMeshProUGUI p1RoleText;
     public TextMeshProUGUI p1DescriptionText;
-    public Button p1ExpertButton;   // 「慣れてる人用」ボタン
-    public Button p1BeginnerButton; // 「初心者用」ボタン
 
     [Header("2P（青）のUI表示")]
     public TextMeshProUGUI p2RoleText;
     public TextMeshProUGUI p2DescriptionText;
-    public Button p2ExpertButton;   // 「慣れてる人用」ボタン
-    public Button p2BeginnerButton; // 「初心者用」ボタン
 
-    [Header("スタートボタン")]
-    public Button startGameButton;
+    [Header("進むボタン（「モード選択画面へ」）と10秒ロック")]
+    public Button proceedButton;
+    [Tooltip("画面遷移してからボタンを有効化するまでの秒数")]
+    public float proceedButtonLockDuration = 10f;
+    [Tooltip("残り秒数を表示するテキスト（任意）")]
+    public TextMeshProUGUI lockCountdownText;
 
-    [Header("選択中ボタンの色強調")]
-    public Color selectedButtonColor = new Color(1f, 0.85f, 0.25f);
-    public Color normalButtonColor = Color.white;
+    [Header("コントローラー操作設定")]
+    [Tooltip("スティックを倒したときの連打防止クールタイム（秒）")]
+    public float stickRepeatCooldown = 0.22f;
+    [Tooltip("スティック左右の判定しきい値")]
+    [Range(0.2f, 0.9f)]
+    public float stickThreshold = 0.55f;
+
+    private float p1StickCooldownTimer = 0f;
+    private float p2StickCooldownTimer = 0f;
+    private float remainingLockTimer = 0f;
+    private bool canProceed = false;
 
     void Start()
     {
-        // ボタンクリック時の処理を登録
-        if (p1ExpertButton != null) p1ExpertButton.onClick.AddListener(() => SetPlayer1Beginner(false));
-        if (p1BeginnerButton != null) p1BeginnerButton.onClick.AddListener(() => SetPlayer1Beginner(true));
+        if (proceedButton != null)
+        {
+            proceedButton.onClick.AddListener(OnProceedButtonClicked);
+        }
 
-        if (p2ExpertButton != null) p2ExpertButton.onClick.AddListener(() => SetPlayer2Beginner(false));
-        if (p2BeginnerButton != null) p2BeginnerButton.onClick.AddListener(() => SetPlayer2Beginner(true));
-
-        if (startGameButton != null) startGameButton.onClick.AddListener(OnStartGame);
-
+        remainingLockTimer = Mathf.Max(0f, proceedButtonLockDuration);
+        UpdateProceedLockState();
         RefreshUI();
     }
 
-    // 1Pの切り替え（true: 初心者用 / false: 慣れてる人用）
+    void Update()
+    {
+        if (!canProceed)
+        {
+            remainingLockTimer -= Time.deltaTime;
+            if (remainingLockTimer <= 0f)
+            {
+                remainingLockTimer = 0f;
+            }
+            UpdateProceedLockState();
+        }
+
+        if (p1StickCooldownTimer > 0f) p1StickCooldownTimer -= Time.deltaTime;
+        if (p2StickCooldownTimer > 0f) p2StickCooldownTimer -= Time.deltaTime;
+
+        var gamepads = Gamepad.all;
+
+        // 1Pコントローラー（インデックス0）：1P側のみ切り替え
+        if (gamepads.Count >= 1)
+        {
+            HandlePlayerPadInput(gamepads[0], isPlayer1: true, ref p1StickCooldownTimer);
+
+            if (canProceed && (gamepads[0].startButton.wasPressedThisFrame || gamepads[0].buttonSouth.wasPressedThisFrame))
+            {
+                LoadNextScene();
+                return;
+            }
+        }
+
+        // 2Pコントローラー（インデックス1）：2P側のみ切り替え
+        if (gamepads.Count >= 2)
+        {
+            HandlePlayerPadInput(gamepads[1], isPlayer1: false, ref p2StickCooldownTimer);
+
+            if (canProceed && (gamepads[1].startButton.wasPressedThisFrame || gamepads[1].buttonSouth.wasPressedThisFrame))
+            {
+                LoadNextScene();
+                return;
+            }
+        }
+
+        // キーボードテスト用（A/D または ←/→ で1P切り替え、Enterで次へ）
+        if (Keyboard.current != null)
+        {
+            if (Keyboard.current.aKey.wasPressedThisFrame || Keyboard.current.leftArrowKey.wasPressedThisFrame)
+            {
+                SetPlayer1Beginner(false);
+            }
+            else if (Keyboard.current.dKey.wasPressedThisFrame || Keyboard.current.rightArrowKey.wasPressedThisFrame)
+            {
+                SetPlayer1Beginner(true);
+            }
+
+            if (canProceed && Keyboard.current.enterKey.wasPressedThisFrame)
+            {
+                LoadNextScene();
+            }
+        }
+    }
+
+    private void UpdateProceedLockState()
+    {
+        canProceed = remainingLockTimer <= 0f;
+
+        if (proceedButton != null)
+        {
+            proceedButton.interactable = canProceed;
+        }
+
+        if (lockCountdownText != null)
+        {
+            if (!canProceed)
+            {
+                int sec = Mathf.CeilToInt(remainingLockTimer);
+                lockCountdownText.text = $"あと {sec} 秒で モード選択画面へ進めます";
+            }
+            else
+            {
+                lockCountdownText.text = "";
+            }
+        }
+    }
+
+    private void HandlePlayerPadInput(Gamepad pad, bool isPlayer1, ref float cooldownTimer)
+    {
+        if (pad == null) return;
+
+        if (pad.dpad.left.wasPressedThisFrame)
+        {
+            SetPlayerBeginner(isPlayer1, false);
+            cooldownTimer = stickRepeatCooldown;
+            return;
+        }
+        if (pad.dpad.right.wasPressedThisFrame)
+        {
+            SetPlayerBeginner(isPlayer1, true);
+            cooldownTimer = stickRepeatCooldown;
+            return;
+        }
+
+        if (cooldownTimer <= 0f)
+        {
+            float x = pad.leftStick.x.ReadValue();
+            if (x <= -stickThreshold)
+            {
+                SetPlayerBeginner(isPlayer1, false);
+                cooldownTimer = stickRepeatCooldown;
+            }
+            else if (x >= stickThreshold)
+            {
+                SetPlayerBeginner(isPlayer1, true);
+                cooldownTimer = stickRepeatCooldown;
+            }
+        }
+    }
+
+    private void SetPlayerBeginner(bool isPlayer1, bool isBeginner)
+    {
+        if (isPlayer1)
+        {
+            SetPlayer1Beginner(isBeginner);
+        }
+        else
+        {
+            SetPlayer2Beginner(isBeginner);
+        }
+    }
+
     public void SetPlayer1Beginner(bool isBeginner)
     {
         GameSetupData.player1ShowGuide = isBeginner;
         RefreshUI();
     }
 
-    // 2Pの切り替え（true: 初心者用 / false: 慣れてる人用）
     public void SetPlayer2Beginner(bool isBeginner)
     {
         GameSetupData.player2ShowGuide = isBeginner;
@@ -59,7 +191,6 @@ public class CharacterSelectManager : MonoBehaviour
 
     private void RefreshUI()
     {
-        // 1P表示更新
         bool p1Beginner = GameSetupData.player1ShowGuide;
         if (p1RoleText != null)
         {
@@ -68,13 +199,10 @@ public class CharacterSelectManager : MonoBehaviour
         if (p1DescriptionText != null)
         {
             p1DescriptionText.text = p1Beginner
-                ? "母船レーザーが次のキーを教えてくれる！"
-                : "レーザーなし！自力でキーを探して打ち込め！";
+                ? "ガイドで次のキーを教えてくれる！"
+                : "ガイドなし＆少し鈍足！";
         }
-        SetButtonHighlight(p1ExpertButton, !p1Beginner);
-        SetButtonHighlight(p1BeginnerButton, p1Beginner);
 
-        // 2P表示更新
         bool p2Beginner = GameSetupData.player2ShowGuide;
         if (p2RoleText != null)
         {
@@ -83,25 +211,20 @@ public class CharacterSelectManager : MonoBehaviour
         if (p2DescriptionText != null)
         {
             p2DescriptionText.text = p2Beginner
-                ? "母船レーザーが次のキーを教えてくれる！"
-                : "レーザーなし！自力でキーを探して打ち込め！";
-        }
-        SetButtonHighlight(p2ExpertButton, !p2Beginner);
-        SetButtonHighlight(p2BeginnerButton, p2Beginner);
-    }
-
-    private void SetButtonHighlight(Button btn, bool isSelected)
-    {
-        if (btn == null) return;
-        Image img = btn.GetComponent<Image>();
-        if (img != null)
-        {
-            img.color = isSelected ? selectedButtonColor : normalButtonColor;
+                ? "ガイドで次のキーを教えてくれる！！"
+                : "ガイドなし＆少し鈍足！";
         }
     }
 
-    public void OnStartGame()
+    public void OnProceedButtonClicked()
     {
+        if (!canProceed) return;
+        LoadNextScene();
+    }
+
+    private void LoadNextScene()
+    {
+        if (string.IsNullOrEmpty(gameSceneName)) return;
         SceneManager.LoadScene(gameSceneName);
     }
 }

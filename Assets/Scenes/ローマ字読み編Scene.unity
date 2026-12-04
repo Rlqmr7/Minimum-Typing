@@ -534,7 +534,8 @@ MonoBehaviour:
   typedTextUI: {fileID: 1552669353}
   fallbackScoreUI: {fileID: 0}
   showNextKeyBeam: 1
-  hideBeamForPlayer1: 1
+  showBeamForPlayer1: 0
+  showBeamForPlayer2: 1
   sharedGuideBeam: {fileID: 1676941178}
   sharedBeamRenderer: {fileID: 0}
   beamYOffset: 0.25
@@ -16474,12 +16475,15 @@ MonoBehaviour:
   playerIndex: 2
   playerColor: {r: 0.25098038, g: 0.38850114, b: 1, a: 1}
   bodyRenderers: []
-  moveForce: 35
+  moveForce: 20
   maxSpeed: 7
-  dashSpeedMultiplier: 1.8
+  dashSpeedMultiplier: 1
+  applyRoleFromGameSetup: 1
+  expertSpeedMultiplier: 0.5
+  keepNormalColorForExpert: 1
   enablePermanentDebuff: 0
-  permanentSpeedMultiplier: 0.6
-  tintOnDebuff: 1
+  permanentSpeedMultiplier: 0.5
+  tintOnDebuff: 0
   debuffTint: {r: 0.55, g: 0.35, b: 0.85, a: 1}
   jumpForce: 30
   hipDropForce: 5
@@ -26351,11 +26355,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6501755708257728181, guid: 67c36fcf2cd162a45bf73f23bcadafb4, type: 3}
       propertyPath: moveForce
-      value: 10
+      value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 6501755708257728181, guid: 67c36fcf2cd162a45bf73f23bcadafb4, type: 3}
       propertyPath: hipDropForce
       value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6501755708257728181, guid: 67c36fcf2cd162a45bf73f23bcadafb4, type: 3}
+      propertyPath: tintOnDebuff
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6501755708257728181, guid: 67c36fcf2cd162a45bf73f23bcadafb4, type: 3}
       propertyPath: hipDropStartDelay
@@ -26367,7 +26375,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6501755708257728181, guid: 67c36fcf2cd162a45bf73f23bcadafb4, type: 3}
       propertyPath: enablePermanentDebuff
-      value: 1
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6501755708257728181, guid: 67c36fcf2cd162a45bf73f23bcadafb4, type: 3}
+      propertyPath: expertSpeedMultiplier
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 6501755708257728181, guid: 67c36fcf2cd162a45bf73f23bcadafb4, type: 3}
       propertyPath: permanentSpeedMultiplier

@@ -26,6 +26,15 @@ public class PlayerController : MonoBehaviour
     public float maxSpeed = 7f;
     public float dashSpeedMultiplier = 1.8f;
 
+    [Header("キャラ選択連動（慣れてる人用＝鈍足・ガイドなし）")]
+    [Tooltip("開始時にGameSetupDataから初心者/慣れてる人設定を反映するか")]
+    public bool applyRoleFromGameSetup = true;
+    [Tooltip("慣れてる人用（ガイドなし）のときの移動速度倍率（例: 0.75 = 75%）")]
+    [Range(0.2f, 1.0f)]
+    public float expertSpeedMultiplier = 0.75f;
+    [Tooltip("慣れてる人用の鈍足中にデバフ色へ変えないか")]
+    public bool keepNormalColorForExpert = true;
+
     [Header("キャラ単体デバフ設定")]
     [Tooltip("チェックを入れるとこのキャラに常時速度デバフを掛ける")]
     public bool enablePermanentDebuff = false;
@@ -110,11 +119,64 @@ public class PlayerController : MonoBehaviour
         ApplyPlayerColor();
     }
 
+    void Start()
+    {
+        if (applyRoleFromGameSetup)
+        {
+            ApplyRoleSettingFromGameSetup();
+        }
+    }
+
+    public void ApplyRoleSettingFromGameSetup()
+    {
+        // true = 初心者用（ガイドあり・通常速度）
+        // false = 慣れてる人用（ガイドなし・鈍足）
+        bool isBeginner = true;
+
+        if (playerIndex == 1)
+        {
+            isBeginner = GameSetupData.player1ShowGuide;
+        }
+        else if (playerIndex == 2)
+        {
+            isBeginner = GameSetupData.player2ShowGuide;
+        }
+
+        if (isBeginner)
+        {
+            enablePermanentDebuff = false;
+            if (keepNormalColorForExpert)
+            {
+                tintOnDebuff = true;
+            }
+        }
+        else
+        {
+            enablePermanentDebuff = true;
+            permanentSpeedMultiplier = Mathf.Clamp(expertSpeedMultiplier, 0.2f, 1.0f);
+            if (keepNormalColorForExpert)
+            {
+                tintOnDebuff = false;
+            }
+        }
+
+        lastDebuffVisualState = IsDebuffed;
+        ApplyPlayerColor();
+    }
+
     public void SetPlayerIdentity(int index, Color color)
     {
         playerIndex = index;
         playerColor = color;
-        ApplyPlayerColor();
+
+        if (applyRoleFromGameSetup)
+        {
+            ApplyRoleSettingFromGameSetup();
+        }
+        else
+        {
+            ApplyPlayerColor();
+        }
     }
 
     private void ApplyPlayerColor()
