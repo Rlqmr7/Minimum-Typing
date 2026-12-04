@@ -275,7 +275,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bdbd36c183713043885735f380ef22b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TitleManager
-  nextSceneName: DifficultyScene
+  nextSceneName: CharacterSelectScene
 --- !u!4 &676615550
 Transform:
   m_ObjectHideFlags: 0
