@@ -43,11 +43,17 @@ public class PlayerController : MonoBehaviour
     [Header("ジャンプ・ヒップドロップ設定")]
     public float jumpForce = 8f;
     public float hipDropForce = 50f;
+    [Tooltip("ジャンプ後、ヒップドロップを解禁するまでのディレイ（秒）")]
+    public float hipDropStartDelay = 0.12f;
+    [Tooltip("ディレイ中に押されたヒップドロップを保持する先行入力時間（秒）")]
+    public float hipDropBufferTime = 0.2f;
     public float hipDropRecoveryTime = 0.5f;
     public float groundCheckDistance = 0.2f;
     public LayerMask groundLayer = ~0;
     private float recoveryTimer = 0f;
     private float jumpLockTimer = 0f;
+    private float hipDropDelayTimer = 0f;
+    private float hipDropBufferTimer = 0f;
     private float stunTimer = 0f;
 
     [Header("滞空時間調整（落下・重力強化）")]
@@ -184,6 +190,8 @@ public class PlayerController : MonoBehaviour
         {
             isGrounded = false;
             jumpLockTimer = 0.15f;
+            hipDropDelayTimer = hipDropStartDelay;
+            hipDropBufferTimer = 0f;
 
             Vector3 vel = rb.linearVelocity;
             vel.y = 0f;
@@ -197,10 +205,16 @@ public class PlayerController : MonoBehaviour
     {
         if (!value.isPressed || recoveryTimer > 0f || stunTimer > 0f) return;
 
-        if (!isGrounded && !isHipDropping)
+        if (isGrounded || isHipDropping) return;
+
+        // 解禁ディレイ中なら先行入力バッファに保存して待機
+        if (hipDropDelayTimer > 0f)
         {
-            StartHipDrop();
+            hipDropBufferTimer = hipDropBufferTime;
+            return;
         }
+
+        StartHipDrop();
     }
 
     public void OnDash(InputValue value)
@@ -229,6 +243,30 @@ public class PlayerController : MonoBehaviour
             jumpLockTimer -= Time.deltaTime;
         }
 
+        if (hipDropBufferTimer > 0f)
+        {
+            hipDropBufferTimer -= Time.deltaTime;
+        }
+
+        if (hipDropDelayTimer > 0f)
+        {
+            hipDropDelayTimer -= Time.deltaTime;
+            if (hipDropDelayTimer < 0f)
+            {
+                hipDropDelayTimer = 0f;
+            }
+        }
+
+        // ディレイが明けた瞬間に先行入力が残っていれば自動発動
+        if (hipDropDelayTimer <= 0f && hipDropBufferTimer > 0f && recoveryTimer <= 0f && stunTimer <= 0f)
+        {
+            if (!isGrounded && !isHipDropping)
+            {
+                hipDropBufferTimer = 0f;
+                StartHipDrop();
+            }
+        }
+
         if (slowDebuffTimer > 0f)
         {
             slowDebuffTimer -= Time.deltaTime;
@@ -241,6 +279,12 @@ public class PlayerController : MonoBehaviour
 
         RefreshDebuffVisual();
         CheckGrounded();
+
+        if (isGrounded)
+        {
+            hipDropBufferTimer = 0f;
+        }
+
         UpdateModelRotationAndAnimation();
     }
 
@@ -342,6 +386,7 @@ public class PlayerController : MonoBehaviour
         isHipDropping = true;
         isDashing = false;
         recoveryTimer = 0f;
+        hipDropBufferTimer = 0f;
 
         Vector3 vel = rb.linearVelocity;
         vel.y = 0f;
@@ -357,6 +402,7 @@ public class PlayerController : MonoBehaviour
         stunTimer = Mathf.Max(stunTimer, duration);
         isHipDropping = false;
         isDashing = false;
+        hipDropBufferTimer = 0f;
         externalWindVelocity = Vector3.zero;
 
         Vector3 vel = rb.linearVelocity;

@@ -295,18 +295,12 @@ public class TypingManager : MonoBehaviour
         AppendChar(c, null);
     }
 
-    // プレイヤー情報付き判定（押した瞬間にポイント即反映）
+    // プレイヤー情報付き判定（成功/失敗）
     public void AppendChar(char c, PlayerController typist)
     {
         if (string.IsNullOrEmpty(typingTargetWord) || nextCharIndex >= typingTargetWord.Length) return;
 
         int typistIndex = typist != null ? typist.PlayerIndex : 0;
-
-        // 押した瞬間に ScoreManager へポイント反映（1P=5pt, 2P=2pt など）
-        if (ScoreManager.Instance != null)
-        {
-            ScoreManager.Instance.AddScoreOnChar(typistIndex);
-        }
 
         bool isCharMatch = (c == typingTargetWord[nextCharIndex]);
         int requiredPlayer = (charAssignedPlayers != null && nextCharIndex < charAssignedPlayers.Length)
@@ -334,6 +328,12 @@ public class TypingManager : MonoBehaviour
     private void HandleSuccess(int typistIndex)
     {
         if (correctKeySound != null) audioSource.PlayOneShot(correctKeySound);
+
+        // 正解した瞬間に 1文字ずつ ScoreManager へ反映（1P=5pt, 2P=2pt など）
+        if (ScoreManager.Instance != null)
+        {
+            ScoreManager.Instance.AddScoreOnChar(typistIndex);
+        }
 
         int earnedScore = baseCharScore;
         if (typistIndex != 0 && lastTypistIndex != 0 && typistIndex != lastTypistIndex)
