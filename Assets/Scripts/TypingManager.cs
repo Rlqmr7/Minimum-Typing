@@ -312,6 +312,11 @@ public class TypingManager : MonoBehaviour
     {
         if (string.IsNullOrEmpty(typingTargetWord) || nextCharIndex >= typingTargetWord.Length) return;
 
+<<<<<<< HEAD
+=======
+        int typistIndex = typist != null ? typist.PlayerIndex : 0;
+
+>>>>>>> 20290c7bd5fd48bd4826fb7f8b254325653a094d
         bool isCharMatch = (c == typingTargetWord[nextCharIndex]);
         int requiredPlayer = (charAssignedPlayers != null && nextCharIndex < charAssignedPlayers.Length)
             ? charAssignedPlayers[nextCharIndex]
@@ -340,6 +345,12 @@ public class TypingManager : MonoBehaviour
     private void HandleSuccess(int typistIndex)
     {
         if (correctKeySound != null) audioSource.PlayOneShot(correctKeySound);
+
+        // 正解した瞬間に 1文字ずつ ScoreManager へ反映（1P=5pt, 2P=2pt など）
+        if (ScoreManager.Instance != null)
+        {
+            ScoreManager.Instance.AddScoreOnChar(typistIndex);
+        }
 
         int earnedScore = baseCharScore;
         if (typistIndex != 0 && lastTypistIndex != 0 && typistIndex != lastTypistIndex)

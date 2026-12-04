@@ -16483,6 +16483,8 @@ MonoBehaviour:
   debuffTint: {r: 0.55, g: 0.35, b: 0.85, a: 1}
   jumpForce: 30
   hipDropForce: 5
+  hipDropStartDelay: 0.36
+  hipDropBufferTime: 0.2
   hipDropRecoveryTime: 1
   groundCheckDistance: 0.2
   groundLayer:
@@ -26354,6 +26356,10 @@ PrefabInstance:
     - target: {fileID: 6501755708257728181, guid: 67c36fcf2cd162a45bf73f23bcadafb4, type: 3}
       propertyPath: hipDropForce
       value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6501755708257728181, guid: 67c36fcf2cd162a45bf73f23bcadafb4, type: 3}
+      propertyPath: hipDropStartDelay
+      value: 0.36
       objectReference: {fileID: 0}
     - target: {fileID: 6501755708257728181, guid: 67c36fcf2cd162a45bf73f23bcadafb4, type: 3}
       propertyPath: dashSpeedMultiplier
