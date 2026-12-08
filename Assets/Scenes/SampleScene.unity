@@ -13335,6 +13335,9 @@ MonoBehaviour:
   moveForce: 35
   maxSpeed: 7
   dashSpeedMultiplier: 1.8
+  applyRoleFromGameSetup: 1
+  expertSpeedMultiplier: 0.75
+  keepNormalColorForExpert: 1
   enablePermanentDebuff: 0
   permanentSpeedMultiplier: 0.6
   tintOnDebuff: 1
@@ -15912,7 +15915,8 @@ MonoBehaviour:
   typedTextUI: {fileID: 2123152163}
   fallbackScoreUI: {fileID: 0}
   showNextKeyBeam: 1
-  hideBeamForPlayer1: 1
+  showBeamForPlayer1: 0
+  showBeamForPlayer2: 1
   sharedGuideBeam: {fileID: 2013814921}
   sharedBeamRenderer: {fileID: 0}
   beamYOffset: 0.25
@@ -19935,6 +19939,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: hand.right.taiki
       objectReference: {fileID: 0}
+    - target: {fileID: 7725770432864413785, guid: b09e449409222e64b99aee76e8630bed, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: bac03947266e8d043a942522a9a2858b, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

@@ -187,6 +187,14 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Desk
       objectReference: {fileID: 0}
+    - target: {fileID: 2002531610298924283, guid: 7fa6af3a77b1d034fbdc18c70e313868, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.0833
+      objectReference: {fileID: 0}
+    - target: {fileID: 2002531610298924283, guid: 7fa6af3a77b1d034fbdc18c70e313868, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.109
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1044,7 +1052,6 @@ MonoBehaviour:
   baseCharScore: 100
   altBonusPerCombo: 50
   targetWordsPool:
-  - text: "warewareha\n\u30EF\u30EC\u30EF\u30EC\u30CF"
   - text: "neko\n\u30CD\u30B3"
   - text: "inu\n\u30A4\u30CC"
   - text: "sora\n\u30BD\u30E9"
@@ -1055,25 +1062,36 @@ MonoBehaviour:
   - text: "kagi\n\u30AB\u30AE"
   - text: "mizu\n\u30DF\u30BA"
   - text: "yume\n\u30E6\u30E1"
-  - text: "rokketo\n\u30ED\u30B1\u30C3\u30C8"
-  - text: "tasukete\n\u30BF\u30B9\u30B1\u30C6"
+  - text: "umi\n\u30A6\u30DF"
+  - text: "hana\n\u30CF\u30CA"
+  - text: "kami\n\u30AB\u30DF"
+  - text: "piza\n\u30D4\u30B6"
+  - text: "bosu\n\u30DC\u30B9"
   - text: "dasshu\n\u30C0\u30C3\u30B7\u30E5"
+  - text: "janpu\n\u30B8\u30E3\u30F3\u30D7"
+  - text: "ningen\n\u30CB\u30F3\u30B2\u30F3"
+  - text: "uchuu\n\u5B87\u5B99"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "roketto\n\u30ED\u30B1\u30C3\u30C8"
+  - text: "tasukete\n\u30BF\u30B9\u30B1\u30C6"
   - text: "oikakero\n\u30AA\u30A4\u30AB\u30B1\u30ED"
   - text: "bosugakita\n\u30DC\u30B9\u30AC\u30AD\u30BF"
   - text: "kagiwosagase\n\u30AB\u30AE\u30F2\u30B5\u30AC\u30BB"
-  - text: "sorawotobe\n\u30BD\u30E9\u30F2\u30C8\u30D9"
-  - text: "hayakunigero\n\u30CF\u30E4\u30AF\u30CB\u30B2\u30ED"
-  - text: "tekigakita\n\u30C6\u30AD\u30AC\u30AD\u30BF"
-  - text: "maenisusume\n\u30DE\u30A8\u30CB\u30B9\u30B9\u30E1"
-  - text: "nigero\n\u30CB\u30B2\u30ED"
-  - text: "hayakuute\n\u30CF\u30E4\u30AF\u30A6\u30C6"
-  - text: "kocchida\n\u30B3\u30C3\u30C1\u30C0"
-  - text: "kikigasemaru\n\u30AD\u30AD\u30AC\u30BB\u30DE\u30EB"
-  - text: "maniawanai\n\u30DE\u30CB\u30A2\u30EF\u30CA\u30A4"
-  - text: "usironichuui\n\u30A6\u30B7\u30ED\u30CB\u30C1\u30E5\u30A6\u30A4"
-  - text: "ko-hi-koboshita\n\u30B3\u30FC\u30D2\u30FC\u30B3\u30DC\u30B7\u30BF"
-  - text: "ningengakita\n\u30CB\u30F3\u30B2\u30F3\u30AC\u30AD\u30BF"
-  - text: "kazegatuyoi\n\u30AB\u30BC\u30AC\u30C4\u30E8\u30A4"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
+  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
   correctKeySound: {fileID: 0}
   incorrectKeySound: {fileID: 0}
   clearSound: {fileID: 0}
@@ -11593,27 +11611,27 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 674bcb2809aae94419bb0fd8a03a196b, type: 3}
       propertyPath: m_LocalScale.x
-      value: 39.8976
+      value: 74.596535
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 674bcb2809aae94419bb0fd8a03a196b, type: 3}
       propertyPath: m_LocalScale.y
-      value: 39.91756
+      value: 74.63386
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 674bcb2809aae94419bb0fd8a03a196b, type: 3}
       propertyPath: m_LocalScale.z
-      value: 39.91756
+      value: 74.63386
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 674bcb2809aae94419bb0fd8a03a196b, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 11.25
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 674bcb2809aae94419bb0fd8a03a196b, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.18
+      value: 38.9
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 674bcb2809aae94419bb0fd8a03a196b, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.01
+      value: 23.6
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 674bcb2809aae94419bb0fd8a03a196b, type: 3}
       propertyPath: m_LocalRotation.w
@@ -11649,7 +11667,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 674bcb2809aae94419bb0fd8a03a196b, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -17661,14 +17679,14 @@ RectTransform:
   m_GameObject: {fileID: 1552669351}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0.11}
-  m_LocalScale: {x: 1.424829, y: 1.424829, z: 1.424829}
+  m_LocalScale: {x: 1.6364161, y: 1.6364161, z: 1.6364161}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 160355904}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.050001, y: -0.00000054992}
+  m_AnchoredPosition: {x: 0.050001, y: -0.01}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1552669353
@@ -17757,7 +17775,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 0.18157959, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
