@@ -290,6 +290,12 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (!GameStartCountdown.IsGameplayActive)
+        {
+            UpdateModelRotationAndAnimation();
+            return;
+        }
+
         if (stunTimer > 0f)
         {
             stunTimer -= Time.deltaTime;
@@ -379,6 +385,17 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (!GameStartCountdown.IsGameplayActive)
+        {
+            isDashing = false;
+            externalWindVelocity = Vector3.zero;
+            if (rb != null)
+            {
+                rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+            }
+            return;
+        }
+
         if (!isGrounded && !isHipDropping)
         {
             rb.AddForce(Physics.gravity * (gravityMultiplier - 1f), ForceMode.Acceleration);

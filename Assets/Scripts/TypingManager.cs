@@ -309,6 +309,7 @@ public class TypingManager : MonoBehaviour
     // プレイヤー情報付き判定（成功/失敗）
     public void AppendChar(char c, PlayerController typist)
     {
+        if (!GameStartCountdown.IsGameplayActive) return;
         if (string.IsNullOrEmpty(typingTargetWord) || nextCharIndex >= typingTargetWord.Length) return;
 
         bool isCharMatch = (c == typingTargetWord[nextCharIndex]);
