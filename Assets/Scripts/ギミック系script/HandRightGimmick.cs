@@ -8,68 +8,44 @@ public class HandRightGimmick : MonoBehaviour
     {
         Hidden,
         Tracking,
-        GrabbingAndCarrying,
-        Holding,
-        Releasing,
-        Exiting
+        CarryingToDrop,
+        DroppingAndExiting
     }
 
     [Header("自動ループ設定")]
-    [Tooltip("一定間隔で右手を自動で繰り返すか")]
     public bool autoRepeat = true;
-    [Tooltip("開始してから最初の出現までの待機時間（秒）")]
     public float startDelay = 5.0f;
-    [Tooltip("次の出現までの最小間隔（秒）")]
     public float minInterval = 5.0f;
-    [Tooltip("次の出現までの最大間隔（秒。minと同じ値にすれば固定間隔）")]
     public float maxInterval = 5.0f;
 
     [Header("出現・消滅・リポップ位置設定")]
-    [Tooltip("表示・非表示を切り替える対象（空ならこのGameObject自体）")]
     public GameObject handVisualTarget;
-    [Tooltip("開始時に非表示にしておくか")]
     public bool hideOnStart = true;
-    [Tooltip("出現してから（つかまれなかった場合）消えるまでの秒数（0以下なら自動で消さない）")]
+    [Tooltip("つかまれなかった場合に自動で消えるまでの秒数（0以下なら自動で消さない）")]
     public float activeDuration = 5.0f;
-    [Tooltip("退場・再出現時に初期配置（Awake時の位置・回転）へ戻すか")]
+    [Tooltip("退場・再出現時に初期配置へ戻すか")]
     public bool resetToInitialTransformOnHide = true;
 
     [Header("Player追跡設定（足元基準）")]
-    [Tooltip("追跡を有効にするか")]
     public bool enableTracking = true;
-    [Tooltip("追跡するターゲットを直接指定（空なら自動でPlayerを探す）")]
     public Transform targetOverride;
-    [Tooltip("自動検索する際のTag（targetOverrideが空の時に使用）")]
     public string playerTag = "Player";
-    [Tooltip("追跡する軸の指定")]
     public bool trackX = true;
     public bool trackY = true;
     public bool trackZ = true;
-    [Tooltip("Playerの足元（Transform位置）基準のオフセット")]
     public Vector3 targetOffset = new Vector3(0f, -1.5f, 0f);
-    [Tooltip("最大移動速度（m/s）")]
     public float maxMoveSpeed = 12.0f;
-    [Tooltip("追跡の追いつく速さ（大きいほどしっかり追う）")]
     public float followResponsiveness = 10.0f;
-    [Tooltip("出現した瞬間にターゲット付近へスナップするか")]
     public bool snapOnAppear = false;
-    [Tooltip("ターゲットの方向へ向きを合わせるか")]
     public bool lookAtTarget = true;
 
     [Header("空中浮遊・傾き演出")]
-    [Tooltip("空中ホバリングを有効にするか")]
     public bool enableHover = true;
-    [Tooltip("上下浮遊の幅（メートル）")]
     public float hoverAmplitudeY = 0.05f;
-    [Tooltip("上下浮遊の速さ")]
     public float hoverFrequencyY = 2.0f;
-    [Tooltip("横方向の微細な漂い幅（メートル）")]
     public float driftAmplitudeXZ = 0.03f;
-    [Tooltip("横方向の微細な漂いの速さ")]
     public float driftFrequencyXZ = 1.2f;
-    [Tooltip("移動速度に応じて傾ける角度（度。0にするとくるくる防止）")]
     public float tiltAngle = 5.0f;
-    [Tooltip("傾きの補間速度")]
     public float tiltSmoothness = 6.0f;
 
     [Header("アニメーション設定")]
@@ -78,30 +54,30 @@ public class HandRightGimmick : MonoBehaviour
     public string appearTriggerName = "";
     [Tooltip("つかみ開始時に鳴らすTrigger名（空なら何もしない）")]
     public string grabTriggerName = "Grab";
-    [Tooltip("つかみ解除・離す時に鳴らすTrigger名（空なら何もしない）")]
+    [Tooltip("Dropポイントで離す時に鳴らすTrigger名（空なら何もしない）")]
     public string releaseTriggerName = "Release";
+    [Tooltip("つかみ中であることを示すBool名（使う場合のみ設定。空なら使わない）")]
+    public string grabbingBoolName = "";
 
-    [Header("つかむ → 維持 → 離す → 消える 設定")]
-    [Tooltip("つかみ攻撃を有効にするか")]
+    [Header("つかみ → Drop運び → 即消滅 設定")]
     public bool enableGrabAttack = true;
     [Tooltip("Playerの足元からこの距離以内に入ったらつかむ（0以下ならCollider接触のみ）")]
     public float grabByDistanceRadius = 1.0f;
-    [Tooltip("つかんだあとに目指す空のGameObject（空ならその場で維持）")]
+    [Tooltip("つかんだあとに目指すDropポイント（空のGameObject）")]
     public Transform carryDestination;
-    [Tooltip("運び先へ移動する速度（m/s）")]
-    public float carrySpeed = 5.0f;
-    [Tooltip("運び先に到達したとみなす距離（m）")]
-    public float arriveThreshold = 0.35f;
-    [Tooltip("つかみ維持する秒数（運び先ありなら到着後の維持時間、なしなら掴み中の維持時間）")]
-    public float holdDuration = 3.0f;
-    [Tooltip("離してから手が消えるまでの時間（離すモーションを見せる秒数）")]
-    public float exitDelayAfterRelease = 0.5f;
-    [Tooltip("運び中、Player位置を強制上書きするか（めり込み防止のためOFF推奨）")]
+    [Tooltip("Dropポイントへ運ぶ速度（m/s）")]
+    public float carrySpeed = 6.0f;
+    [Tooltip("Dropポイントに到達したとみなす距離（m）")]
+    public float arriveThreshold = 0.25f;
+    [Tooltip("Dropポイントに落としてから消えるまでの待ち時間（0なら即消える）")]
+    public float hideDelayAtDrop = 0.0f;
+    [Tooltip("carryDestinationが未設定のときのみ使う維持時間（秒）")]
+    public float fallbackHoldDuration = 1.5f;
+    [Tooltip("運び中、Player位置を強制上書きするか（めり込み防止のため通常OFF）")]
     public bool stickPlayerToHand = false;
-    [Tooltip("stickPlayerToHandがONの時のPlayer位置オフセット（手基準）")]
-    public Vector3 grabbedPlayerOffset = new Vector3(0f, 0f, 0f);
+    public Vector3 grabbedPlayerOffset = Vector3.zero;
     [Tooltip("再掴み防止のクールタイム（秒）")]
-    public float grabCooldown = 1.5f;
+    public float grabCooldown = 1.0f;
 
     [Header("デバッグログ・ギズモ")]
     public bool debugLog = true;
@@ -129,7 +105,7 @@ public class HandRightGimmick : MonoBehaviour
 
     public HandState CurrentState => currentState;
     public bool IsHandActive => currentState != HandState.Hidden;
-    public bool IsGrabbing => currentState == HandState.GrabbingAndCarrying || currentState == HandState.Holding;
+    public bool IsGrabbing => currentState == HandState.CarryingToDrop;
 
     private void Awake()
     {
@@ -142,6 +118,8 @@ public class HandRightGimmick : MonoBehaviour
         {
             handAnimator = GetComponentInChildren<Animator>();
         }
+
+        SetGrabbingBool(false);
 
         if (hideOnStart)
         {
@@ -168,20 +146,16 @@ public class HandRightGimmick : MonoBehaviour
         StopLoop();
         StopAllActionCoroutines();
         ReleaseGrabbedPlayer();
+        SetGrabbingBool(false);
         currentState = HandState.Hidden;
         ResetTransformToInitial();
     }
 
     private void Update()
     {
-        // つかみ維持・離す・退場中は追跡や再掴み判定を止める
-        if (currentState == HandState.Hidden ||
-            currentState == HandState.GrabbingAndCarrying ||
-            currentState == HandState.Holding ||
-            currentState == HandState.Releasing ||
-            currentState == HandState.Exiting)
+        if (currentState != HandState.Tracking)
         {
-            if (stickPlayerToHand && IsGrabbing && grabbedPlayer != null)
+            if (stickPlayerToHand && currentState == HandState.CarryingToDrop && grabbedPlayer != null)
             {
                 grabbedPlayer.position = transform.position + grabbedPlayerOffset;
             }
@@ -190,7 +164,7 @@ public class HandRightGimmick : MonoBehaviour
 
         Transform target = enableTracking ? FindTrackTarget() : null;
 
-        if (enableGrabAttack && currentState == HandState.Tracking && grabByDistanceRadius > 0f && target != null)
+        if (enableGrabAttack && grabByDistanceRadius > 0f && target != null)
         {
             float dist = Vector3.Distance(transform.position, target.position);
             if (dist <= grabByDistanceRadius)
@@ -238,6 +212,8 @@ public class HandRightGimmick : MonoBehaviour
     {
         StopAllActionCoroutines();
         ReleaseGrabbedPlayer();
+        SetGrabbingBool(false);
+        ResetAnimatorTriggers();
         currentVelocity = Vector3.zero;
 
         if (resetToInitialTransformOnHide)
@@ -273,6 +249,8 @@ public class HandRightGimmick : MonoBehaviour
     {
         StopAllActionCoroutines();
         ReleaseGrabbedPlayer();
+        SetGrabbingBool(false);
+        ResetAnimatorTriggers();
         currentState = HandState.Hidden;
 
         SetHandVisible(false, fireEvent: true);
@@ -311,7 +289,7 @@ public class HandRightGimmick : MonoBehaviour
             hideCoroutine = null;
         }
 
-        grabCoroutine = StartCoroutine(GrabLifecycleCoroutine(resolvedPlayer, source));
+        grabCoroutine = StartCoroutine(GrabAndDropCoroutine(resolvedPlayer, source));
     }
 
     private Transform ResolvePlayerTransform(GameObject hitObj)
@@ -335,35 +313,48 @@ public class HandRightGimmick : MonoBehaviour
     }
 
     /// <summary>
-    /// つかむ → 維持 → 離す → 消える の一連シーケンス
+    /// つかむ → Dropポイントまで離さず運ぶ → 落としてすぐ消える
     /// </summary>
-    private IEnumerator GrabLifecycleCoroutine(Transform playerTransform, string source)
+    private IEnumerator GrabAndDropCoroutine(Transform playerTransform, string source)
     {
-        // 1. つかむ
-        currentState = HandState.GrabbingAndCarrying;
+        currentState = HandState.CarryingToDrop;
         grabbedPlayer = playerTransform;
         currentVelocity = Vector3.zero;
 
-        if (debugLog) Debug.Log($"[{name}] ({source}) 1.つかむ開始 -> 対象: {grabbedPlayer.name}");
+        if (debugLog) Debug.Log($"[{name}] ({source}) つかみ開始 -> 対象: {grabbedPlayer.name}");
 
-        if (handAnimator != null && !string.IsNullOrEmpty(grabTriggerName))
+        if (handAnimator != null)
         {
-            handAnimator.ResetTrigger(releaseTriggerName);
-            handAnimator.SetTrigger(grabTriggerName);
+            if (!string.IsNullOrEmpty(releaseTriggerName))
+            {
+                handAnimator.ResetTrigger(releaseTriggerName);
+            }
+            if (!string.IsNullOrEmpty(grabTriggerName))
+            {
+                handAnimator.SetTrigger(grabTriggerName);
+            }
         }
+        SetGrabbingBool(true);
 
         if (grabbedPlayer != null)
         {
-            grabbedPlayer.gameObject.SendMessage("OnGrabbedByHand", holdDuration, SendMessageOptions.DontRequireReceiver);
+            grabbedPlayer.gameObject.SendMessage("OnGrabbedByHand", carrySpeed, SendMessageOptions.DontRequireReceiver);
         }
 
         onGrabStarted?.Invoke();
 
-        // 運び先（空のオブジェクト）があればそこまでつかみながら移動
+        // Dropポイントまで離さずに運び続ける
         if (carryDestination != null)
         {
-            while (currentState == HandState.GrabbingAndCarrying && carryDestination != null)
+            if (debugLog) Debug.Log($"[{name}] Dropポイント [{carryDestination.name}] へ搬送中（到達まで離さない）");
+
+            while (carryDestination != null)
             {
+                if (grabbedPlayer == null)
+                {
+                    grabbedPlayer = playerTransform;
+                }
+
                 float dt = Time.deltaTime;
                 if (dt > 0f)
                 {
@@ -385,46 +376,61 @@ public class HandRightGimmick : MonoBehaviour
                 yield return null;
             }
         }
-
-        // 2. 維持
-        currentState = HandState.Holding;
-        if (debugLog) Debug.Log($"[{name}] 2.つかみ維持中 ({holdDuration}秒)");
-
-        if (holdDuration > 0f)
+        else if (fallbackHoldDuration > 0f)
         {
-            yield return new WaitForSeconds(holdDuration);
+            yield return new WaitForSeconds(fallbackHoldDuration);
         }
 
-        // 3. 離す
-        currentState = HandState.Releasing;
-        if (debugLog) Debug.Log($"[{name}] 3.離す");
+        // Dropポイント到達：落としてすぐ消える
+        currentState = HandState.DroppingAndExiting;
+        if (debugLog) Debug.Log($"[{name}] Dropポイント到達 -> 落として消滅");
 
         ReleaseGrabbedPlayer();
         lastGrabEndTime = Time.time;
+        SetGrabbingBool(false);
 
-        if (handAnimator != null && !string.IsNullOrEmpty(releaseTriggerName))
+        if (handAnimator != null)
         {
-            handAnimator.ResetTrigger(grabTriggerName);
-            handAnimator.SetTrigger(releaseTriggerName);
+            if (!string.IsNullOrEmpty(grabTriggerName))
+            {
+                handAnimator.ResetTrigger(grabTriggerName);
+            }
+            if (!string.IsNullOrEmpty(releaseTriggerName))
+            {
+                if (debugLog) Debug.Log($"[{name}] Release発動! State={currentState}, Time={Time.time:F2}, Pos={transform.position}");
+                handAnimator.SetTrigger(releaseTriggerName);
+            }
         }
 
         onGrabReleased?.Invoke();
 
-        // 4. 消える
-        currentState = HandState.Exiting;
-        if (exitDelayAfterRelease > 0f)
+        if (hideDelayAtDrop > 0f)
         {
-            yield return new WaitForSeconds(exitDelayAfterRelease);
+            yield return new WaitForSeconds(hideDelayAtDrop);
         }
 
         grabCoroutine = null;
+        ResetAnimatorTriggers();
         currentState = HandState.Hidden;
         SetHandVisible(false, fireEvent: true);
         if (resetToInitialTransformOnHide)
         {
             ResetTransformToInitial();
         }
-        if (debugLog) Debug.Log($"[{name}] 4.消える");
+    }
+
+    private void ResetAnimatorTriggers()
+    {
+        if (handAnimator == null) return;
+        if (!string.IsNullOrEmpty(appearTriggerName)) handAnimator.ResetTrigger(appearTriggerName);
+        if (!string.IsNullOrEmpty(grabTriggerName)) handAnimator.ResetTrigger(grabTriggerName);
+        if (!string.IsNullOrEmpty(releaseTriggerName)) handAnimator.ResetTrigger(releaseTriggerName);
+    }
+
+    private void SetGrabbingBool(bool value)
+    {
+        if (handAnimator == null || string.IsNullOrEmpty(grabbingBoolName)) return;
+        handAnimator.SetBool(grabbingBoolName, value);
     }
 
     private void MoveGrabbedPlayerByStep(Vector3 step)
@@ -459,11 +465,13 @@ public class HandRightGimmick : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        if (currentState != HandState.Tracking) return;
         TryStartGrab(other.gameObject, "OnTriggerEnter");
     }
 
     private void OnCollisionEnter(Collision collision)
     {
+        if (currentState != HandState.Tracking) return;
         TryStartGrab(collision.gameObject, "OnCollisionEnter");
     }
 
@@ -622,6 +630,8 @@ public class HandRightGimmick : MonoBehaviour
         hideCoroutine = null;
         if (currentState == HandState.Tracking)
         {
+            ResetAnimatorTriggers();
+            SetGrabbingBool(false);
             currentState = HandState.Hidden;
             SetHandVisible(false, fireEvent: true);
             if (resetToInitialTransformOnHide)
