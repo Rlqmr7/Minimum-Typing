@@ -9369,6 +9369,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6501755708257728181, guid: 67c36fcf2cd162a45bf73f23bcadafb4, type: 3}
+      propertyPath: expertSpeedMultiplier
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6501755708257728181, guid: 67c36fcf2cd162a45bf73f23bcadafb4, type: 3}
       propertyPath: permanentSpeedMultiplier
       value: 0.5
       objectReference: {fileID: 0}
@@ -13219,7 +13223,8 @@ MonoBehaviour:
   typedTextUI: {fileID: 848259806}
   fallbackScoreUI: {fileID: 0}
   showNextKeyBeam: 1
-  hideBeamForPlayer1: 1
+  showBeamForPlayer1: 0
+  showBeamForPlayer2: 1
   sharedGuideBeam: {fileID: 1250853680}
   sharedBeamRenderer: {fileID: 0}
   beamYOffset: 0.25
@@ -24074,6 +24079,9 @@ MonoBehaviour:
   moveForce: 35
   maxSpeed: 7
   dashSpeedMultiplier: 1.8
+  applyRoleFromGameSetup: 1
+  expertSpeedMultiplier: 0.5
+  keepNormalColorForExpert: 1
   enablePermanentDebuff: 0
   permanentSpeedMultiplier: 0.6
   tintOnDebuff: 1
