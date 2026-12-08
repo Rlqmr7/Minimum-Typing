@@ -22,6 +22,9 @@ public class GameTimer : MonoBehaviour
     {
         if (!isPlaying) return;
 
+        // 開始カウントダウン中はタイマーを進めない
+        if (!GameStartCountdown.IsGameplayActive) return;
+
         // 時間を減らす
         if (currentTime > 0f)
         {
@@ -81,5 +84,6 @@ public class GameTimer : MonoBehaviour
     {
         currentTime = timeLimit;
         isPlaying = true;
+        UpdateTimerUI();
     }
 }
