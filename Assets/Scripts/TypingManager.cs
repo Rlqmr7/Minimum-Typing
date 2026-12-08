@@ -16,8 +16,10 @@ public class TypingManager : MonoBehaviour
     [Header("次のキーの光の柱ガイド設定（1本使い回し）")]
     [Tooltip("次の文字に対応するキーの上に柱型の光を表示するか")]
     public bool showNextKeyBeam = true;
-    [Tooltip("1P（赤）のときはガイド柱を表示せず、2P（青）のときだけ表示するか")]
-    public bool hideBeamForPlayer1 = true;
+    [Tooltip("1P（赤）のときにガイド柱を表示するか（開始時にGameSetupDataから上書き）")]
+    public bool showBeamForPlayer1 = false;
+    [Tooltip("2P（青）のときにガイド柱を表示するか（開始時にGameSetupDataから上書き）")]
+    public bool showBeamForPlayer2 = true;
     [Tooltip("シーンに1つだけ置く使い回し用の光の柱")]
     public GameObject sharedGuideBeam;
     [Tooltip("柱の色を変えるRenderer（未指定ならsharedGuideBeamから自動取得）")]
@@ -150,8 +152,13 @@ public class TypingManager : MonoBehaviour
             ? charAssignedPlayers[nextCharIndex]
             : 0;
 
-        // 1P（赤）のときはガイドを出さない設定なら非表示にして終了
-        if (hideBeamForPlayer1 && owner == 1)
+        // 担当プレイヤーのガイド設定がOFFなら非表示にして終了
+        if (owner == 1 && !showBeamForPlayer1)
+        {
+            HideSharedBeam();
+            return;
+        }
+        if (owner == 2 && !showBeamForPlayer2)
         {
             HideSharedBeam();
             return;
@@ -211,6 +218,10 @@ public class TypingManager : MonoBehaviour
 
     void Start()
     {
+        // キャラクター選択画面で選んだ設定を反映
+        showBeamForPlayer1 = GameSetupData.player1ShowGuide;
+        showBeamForPlayer2 = GameSetupData.player2ShowGuide;
+
         ResetAndShufflePool();
         LoadNextWord();
         UpdateFallbackScoreUI();
@@ -300,12 +311,12 @@ public class TypingManager : MonoBehaviour
     {
         if (string.IsNullOrEmpty(typingTargetWord) || nextCharIndex >= typingTargetWord.Length) return;
 
-        int typistIndex = typist != null ? typist.PlayerIndex : 0;
-
         bool isCharMatch = (c == typingTargetWord[nextCharIndex]);
         int requiredPlayer = (charAssignedPlayers != null && nextCharIndex < charAssignedPlayers.Length)
             ? charAssignedPlayers[nextCharIndex]
             : 0;
+
+        int typistIndex = typist != null ? typist.PlayerIndex : 0;
 
         // 担当カラーが指定されている場合、正しい色のプレイヤーかチェック
         bool isPlayerMatch = true;
