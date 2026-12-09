@@ -1573,7 +1573,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 64c77d7806d44134f82f4cf438c63d75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterSelectManager
-  gameSceneName: DifficultyScene
+  gameSceneName: PlayScene
   p1RoleText: {fileID: 1731077469}
   p1DescriptionText: {fileID: 6000700}
   p2RoleText: {fileID: 1915550164}
