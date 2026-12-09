@@ -28,6 +28,8 @@ public class HandRightGimmick : MonoBehaviour
 
     [Header("Player追跡設定（足元基準）")]
     public bool enableTracking = true;
+    [Tooltip("出現してからPlayerの探索・追跡を開始するまでのディレイ（秒）")]
+    public float searchDelay = 0.5f;
     public Transform targetOverride;
     public string playerTag = "Player";
     public bool trackX = true;
@@ -38,6 +40,19 @@ public class HandRightGimmick : MonoBehaviour
     public float followResponsiveness = 10.0f;
     public bool snapOnAppear = false;
     public bool lookAtTarget = true;
+
+    [Header("遮蔽物（コップ等）による隠れ判定")]
+    public bool enableCoverHiding = true;
+    [Tooltip("隠れ判定に使うTag（コップや隠れエリアに設定）")]
+    public string coverTag = "Cover";
+    [Tooltip("手とPlayerの間に遮蔽物があるかRaycastAllで判定するか")]
+    public bool blockByLinecast = true;
+    [Tooltip("PlayerがCoverオブジェクトの近く/後ろにいるかSphere判定するか")]
+    public bool blockByProximitySphere = true;
+    [Tooltip("Player周辺でCoverを検知する半径（m）")]
+    public float coverCheckRadius = 0.8f;
+    [Tooltip("Raycast・Sphere判定の高さオフセット")]
+    public Vector3 checkHeightOffset = new Vector3(0f, 0.3f, 0f);
 
     [Header("空中浮遊・傾き演出")]
     public bool enableHover = true;
@@ -95,6 +110,9 @@ public class HandRightGimmick : MonoBehaviour
 
     private HandState currentState = HandState.Hidden;
     private float lastGrabEndTime = -999f;
+    private float trackingStartTime = 0f;
+    private bool loggedSearchStart = false;
+    private bool wasPlayerHiddenByCover = false;
 
     private Transform grabbedPlayer;
     private Vector3 initialPos;
@@ -130,6 +148,8 @@ public class HandRightGimmick : MonoBehaviour
         {
             SetHandVisible(true, fireEvent: false);
             currentState = HandState.Tracking;
+            trackingStartTime = Time.time + Mathf.Max(0f, searchDelay);
+            loggedSearchStart = searchDelay <= 0f;
         }
     }
 
@@ -162,7 +182,35 @@ public class HandRightGimmick : MonoBehaviour
             return;
         }
 
+        if (Time.time < trackingStartTime)
+        {
+            if (enableHover)
+            {
+                UpdateMovement(null, Time.deltaTime, snap: false);
+            }
+            return;
+        }
+
+        if (!loggedSearchStart)
+        {
+            loggedSearchStart = true;
+            if (debugLog) Debug.Log($"[{name}] Player探索開始 (delay={searchDelay:F2}s)");
+        }
+
         Transform target = enableTracking ? FindTrackTarget() : null;
+
+        if (target == null && enableCoverHiding)
+        {
+            if (!wasPlayerHiddenByCover && debugLog)
+            {
+                Debug.Log($"[{name}] Playerが遮蔽物（{coverTag}）に隠れたため見失い中");
+            }
+            wasPlayerHiddenByCover = true;
+        }
+        else if (target != null)
+        {
+            wasPlayerHiddenByCover = false;
+        }
 
         if (enableGrabAttack && grabByDistanceRadius > 0f && target != null)
         {
@@ -177,6 +225,75 @@ public class HandRightGimmick : MonoBehaviour
         if (!enableTracking && !enableHover) return;
 
         UpdateMovement(target, Time.deltaTime, snap: false);
+    }
+
+    private bool IsPlayerHiddenByCover(Transform player)
+    {
+        if (!enableCoverHiding || player == null || string.IsNullOrEmpty(coverTag))
+        {
+            return false;
+        }
+
+        Vector3 handPoint = transform.position + checkHeightOffset;
+        Vector3 playerPoint = player.position + checkHeightOffset;
+
+        if (blockByLinecast)
+        {
+            Vector3 toTarget = playerPoint - handPoint;
+            float distance = toTarget.magnitude;
+            if (distance > 0.0001f)
+            {
+                RaycastHit[] hits = Physics.RaycastAll(handPoint, toTarget / distance, distance, ~0, QueryTriggerInteraction.Collide);
+                for (int i = 0; i < hits.Length; i++)
+                {
+                    Transform hitTransform = hits[i].transform;
+                    if (hitTransform == player || hitTransform.IsChildOf(player)) continue;
+                    if (hitTransform == transform || hitTransform.IsChildOf(transform)) continue;
+
+                    if (HasTagInHierarchy(hitTransform, coverTag))
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        if (blockByProximitySphere && coverCheckRadius > 0f)
+        {
+            Collider[] colliders = Physics.OverlapSphere(playerPoint, coverCheckRadius, ~0, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                Transform colTransform = colliders[i].transform;
+                if (colTransform == player || colTransform.IsChildOf(player)) continue;
+                if (colTransform == transform || colTransform.IsChildOf(transform)) continue;
+
+                if (HasTagInHierarchy(colTransform, coverTag))
+                {
+                    Vector3 toCover = (colTransform.position - handPoint);
+                    Vector3 toPlayer = (playerPoint - handPoint);
+                    if (toPlayer.magnitude > toCover.magnitude * 0.85f && Vector3.Dot(toCover.normalized, toPlayer.normalized) > 0.3f)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private bool HasTagInHierarchy(Transform target, string tagName)
+    {
+        Transform current = target;
+        while (current != null)
+        {
+            if (current.CompareTag(tagName))
+            {
+                return true;
+            }
+            current = current.parent;
+        }
+        return false;
     }
 
     private void StopAllActionCoroutines()
@@ -215,6 +332,7 @@ public class HandRightGimmick : MonoBehaviour
         SetGrabbingBool(false);
         ResetAnimatorTriggers();
         currentVelocity = Vector3.zero;
+        wasPlayerHiddenByCover = false;
 
         if (resetToInitialTransformOnHide)
         {
@@ -223,9 +341,14 @@ public class HandRightGimmick : MonoBehaviour
 
         SetHandVisible(true, fireEvent: true);
         currentState = HandState.Tracking;
-        if (debugLog) Debug.Log($"[{name}] 出現 -> 追跡開始");
 
-        if (enableTracking && snapOnAppear)
+        float delay = Mathf.Max(0f, searchDelay);
+        trackingStartTime = Time.time + delay;
+        loggedSearchStart = delay <= 0f;
+
+        if (debugLog) Debug.Log($"[{name}] 出現 (Player探索まで {delay:F2}s 待機)");
+
+        if (delay <= 0f && enableTracking && snapOnAppear)
         {
             Transform target = FindTrackTarget();
             if (target != null)
@@ -273,6 +396,7 @@ public class HandRightGimmick : MonoBehaviour
     {
         if (!enableGrabAttack) return;
         if (currentState != HandState.Tracking) return;
+        if (Time.time < trackingStartTime) return;
         if (playerObj == null) return;
         if (Time.time - lastGrabEndTime < grabCooldown) return;
 
@@ -280,6 +404,12 @@ public class HandRightGimmick : MonoBehaviour
         if (resolvedPlayer == null)
         {
             if (debugLog) Debug.Log($"[{name}] ({source}) [{playerObj.name}] はPlayerタグ対象外のためスキップ");
+            return;
+        }
+
+        if (IsPlayerHiddenByCover(resolvedPlayer))
+        {
+            if (debugLog) Debug.Log($"[{name}] ({source}) [{resolvedPlayer.name}] は遮蔽物（{coverTag}）に隠れているため掴まない");
             return;
         }
 
@@ -312,9 +442,6 @@ public class HandRightGimmick : MonoBehaviour
         return null;
     }
 
-    /// <summary>
-    /// つかむ → Dropポイントまで離さず運ぶ → 落としてすぐ消える
-    /// </summary>
     private IEnumerator GrabAndDropCoroutine(Transform playerTransform, string source)
     {
         currentState = HandState.CarryingToDrop;
@@ -343,7 +470,6 @@ public class HandRightGimmick : MonoBehaviour
 
         onGrabStarted?.Invoke();
 
-        // Dropポイントまで離さずに運び続ける
         if (carryDestination != null)
         {
             if (debugLog) Debug.Log($"[{name}] Dropポイント [{carryDestination.name}] へ搬送中（到達まで離さない）");
@@ -381,7 +507,6 @@ public class HandRightGimmick : MonoBehaviour
             yield return new WaitForSeconds(fallbackHoldDuration);
         }
 
-        // Dropポイント到達：落としてすぐ消える
         currentState = HandState.DroppingAndExiting;
         if (debugLog) Debug.Log($"[{name}] Dropポイント到達 -> 落として消滅");
 
@@ -466,12 +591,14 @@ public class HandRightGimmick : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (currentState != HandState.Tracking) return;
+        if (Time.time < trackingStartTime) return;
         TryStartGrab(other.gameObject, "OnTriggerEnter");
     }
 
     private void OnCollisionEnter(Collision collision)
     {
         if (currentState != HandState.Tracking) return;
+        if (Time.time < trackingStartTime) return;
         TryStartGrab(collision.gameObject, "OnCollisionEnter");
     }
 
@@ -479,7 +606,7 @@ public class HandRightGimmick : MonoBehaviour
     {
         if (targetOverride != null)
         {
-            return targetOverride;
+            return IsPlayerHiddenByCover(targetOverride) ? null : targetOverride;
         }
 
         if (string.IsNullOrEmpty(playerTag))
@@ -500,6 +627,7 @@ public class HandRightGimmick : MonoBehaviour
         foreach (GameObject p in players)
         {
             if (p == null || !p.activeInHierarchy) continue;
+            if (IsPlayerHiddenByCover(p.transform)) continue;
 
             float distSqr = (p.transform.position - refPos).sqrMagnitude;
             if (distSqr < bestDistSqr)
@@ -691,6 +819,12 @@ public class HandRightGimmick : MonoBehaviour
             Gizmos.color = Color.yellow;
             Gizmos.DrawLine(transform.position, goal);
             Gizmos.DrawWireSphere(goal, 0.15f);
+
+            if (enableCoverHiding && coverCheckRadius > 0f)
+            {
+                Gizmos.color = new Color(0.2f, 0.8f, 1f, 0.45f);
+                Gizmos.DrawWireSphere(target.position + checkHeightOffset, coverCheckRadius);
+            }
         }
 
         if (carryDestination != null)
