@@ -1034,16 +1034,18 @@ MonoBehaviour:
   typedTextUI: {fileID: 1552669353}
   fallbackScoreUI: {fileID: 0}
   showNextKeyBeam: 1
-  showBeamForPlayer1: 0
-  showBeamForPlayer2: 1
+  showBeamForPlayers: 00010001
   sharedGuideBeam: {fileID: 1676941178}
   sharedBeamRenderer: {fileID: 0}
   beamYOffset: 0.25
   tintBeamByAssignedPlayer: 1
   beamAlpha: 1
   emissionIntensity: 0.8
-  redPlayerColor: {r: 1, g: 0.25, b: 0.25, a: 1}
-  bluePlayerColor: {r: 0.25, g: 0.65, b: 1, a: 1}
+  playerColors:
+  - {r: 1, g: 0.25, b: 0.25, a: 1}
+  - {r: 0.25, g: 0.65, b: 1, a: 1}
+  - {r: 1, g: 0.85, b: 0.2, a: 1}
+  - {r: 0.3, g: 0.9, b: 0.45, a: 1}
   typedColor: {r: 0.55, g: 0.55, b: 0.55, a: 1}
   assignColorPerCharacter: 1
   startPlayerIndex: 1
@@ -1108,6 +1110,7 @@ MonoBehaviour:
   - text: congratulations
   - text: february
   - text: pazzle
+  - text: google
   correctKeySound: {fileID: 0}
   incorrectKeySound: {fileID: 0}
   clearSound: {fileID: 0}
@@ -36559,11 +36562,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fec5f6bc10d24554892ff65ff65da487, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 37.7
+      value: 36.8
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fec5f6bc10d24554892ff65ff65da487, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 25.9
+      value: 25.2
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: fec5f6bc10d24554892ff65ff65da487, type: 3}
       propertyPath: m_LocalRotation.w

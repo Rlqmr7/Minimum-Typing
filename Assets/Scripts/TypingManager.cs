@@ -16,34 +16,37 @@ public class TypingManager : MonoBehaviour
     [Header("次のキーの光の柱ガイド設定（1本使い回し）")]
     [Tooltip("次の文字に対応するキーの上に柱型の光を表示するか")]
     public bool showNextKeyBeam = true;
-    [Tooltip("1P（赤）のときにガイド柱を表示するか（開始時にGameSetupDataから上書き）")]
-    public bool showBeamForPlayer1 = false;
-    [Tooltip("2P（青）のときにガイド柱を表示するか（開始時にGameSetupDataから上書き）")]
-    public bool showBeamForPlayer2 = true;
+    [Tooltip("各プレイヤー（1P〜4P / 要素数4）のガイド柱表示設定（開始時にGameSetupDataから反映）")]
+    public bool[] showBeamForPlayers = new bool[GameSetupData.MaxPlayers] { false, true, false, true };
     [Tooltip("シーンに1つだけ置く使い回し用の光の柱")]
     public GameObject sharedGuideBeam;
     [Tooltip("柱の色を変えるRenderer（未指定ならsharedGuideBeamから自動取得）")]
     public Renderer sharedBeamRenderer;
     [Tooltip("キー座標から上へずらす高さオフセット")]
     public float beamYOffset = 0.25f;
-    [Tooltip("担当プレイヤー（1P赤/2P青）の色を柱にも反映するか")]
+    [Tooltip("担当プレイヤーの色を柱にも反映するか")]
     public bool tintBeamByAssignedPlayer = true;
     [Tooltip("柱の透明度（0〜1）")]
     [Range(0.05f, 1f)] public float beamAlpha = 0.45f;
     [Tooltip("Emissionが有効な場合の強さ倍率（白飛び防止用）")]
     [Range(0f, 3f)] public float emissionIntensity = 0.8f;
 
-    [Header("プレイヤーカラー（1=赤, 2=青）")]
-    public Color redPlayerColor = new Color(1.0f, 0.25f, 0.25f);
-    public Color bluePlayerColor = new Color(0.25f, 0.65f, 1.0f);
+    [Header("プレイヤーカラー（1P〜4P / 要素数4）")]
+    public Color[] playerColors = new Color[GameSetupData.MaxPlayers]
+    {
+        new Color(1.0f, 0.25f, 0.25f), // 1P: 赤
+        new Color(0.25f, 0.65f, 1.0f), // 2P: 青
+        new Color(1.0f, 0.85f, 0.20f), // 3P: 黄
+        new Color(0.30f, 0.90f, 0.45f)  // 4P: 緑
+    };
     [Tooltip("入力済みの文字色")]
     public Color typedColor = new Color(0.55f, 0.55f, 0.55f);
 
     [Header("担当割り当て設定")]
-    [Tooltip("true: 文字ごとに赤→青→赤…と交互に割り当て / false: 交互ボーナス方式")]
+    [Tooltip("true: 文字ごとに参加人数（1〜playerCount）順で割り当て / false: 交互ボーナス方式")]
     public bool assignColorPerCharacter = true;
-    [Tooltip("単語の先頭文字を赤(1)から始めるか青(2)から始めるか（1 or 2）")]
-    [Range(1, 2)] public int startPlayerIndex = 1;
+    [Tooltip("単語の先頭文字を誰から始めるか（1〜4）")]
+    [Range(1, 4)] public int startPlayerIndex = 1;
     [Tooltip("担当外のプレイヤーが踏んだときにスタンさせるか")]
     public bool stunOnWrongPlayer = false;
     public float wrongPlayerStunDuration = 0.6f;
@@ -82,7 +85,7 @@ public class TypingManager : MonoBehaviour
     private string displaySubText;
     private int nextCharIndex = 0;
 
-    // 各文字の担当プレイヤー（1 = 赤, 2 = 青）
+    // 各文字の担当プレイヤー番号（1 〜 playerCount）
     private int[] charAssignedPlayers;
 
     // 交互連携・スコア管理
@@ -92,6 +95,8 @@ public class TypingManager : MonoBehaviour
 
     // 小文字キー文字 -> PhysicalKey の対応表
     private readonly Dictionary<char, PhysicalKey> keyMap = new Dictionary<char, PhysicalKey>();
+
+    private int ActivePlayerCount => Mathf.Clamp(GameSetupData.playerCount, 1, GameSetupData.MaxPlayers);
 
     void Awake()
     {
@@ -137,6 +142,13 @@ public class TypingManager : MonoBehaviour
         }
     }
 
+    private bool IsBeamEnabledForPlayer(int playerNumber)
+    {
+        if (playerNumber < 1 || playerNumber > GameSetupData.MaxPlayers) return false;
+        if (showBeamForPlayers == null || showBeamForPlayers.Length < playerNumber) return true;
+        return showBeamForPlayers[playerNumber - 1];
+    }
+
     private void UpdateNextKeyBeam()
     {
         if (sharedGuideBeam == null) return;
@@ -147,18 +159,13 @@ public class TypingManager : MonoBehaviour
             return;
         }
 
-        // 先に次の文字の担当プレイヤー（1 = 赤, 2 = 青）を確認
+        // 次の文字の担当プレイヤー番号（1〜4）を確認
         int owner = (charAssignedPlayers != null && nextCharIndex < charAssignedPlayers.Length)
             ? charAssignedPlayers[nextCharIndex]
             : 0;
 
         // 担当プレイヤーのガイド設定がOFFなら非表示にして終了
-        if (owner == 1 && !showBeamForPlayer1)
-        {
-            HideSharedBeam();
-            return;
-        }
-        if (owner == 2 && !showBeamForPlayer2)
+        if (owner >= 1 && !IsBeamEnabledForPlayer(owner))
         {
             HideSharedBeam();
             return;
@@ -176,7 +183,6 @@ public class TypingManager : MonoBehaviour
             return;
         }
 
-        // ターゲットキーの「見た目（Mesh/Collider）の中心」の真上へ移動
         Vector3 basePos = targetKey.transform.position;
         if (targetKey.keyRenderer != null)
         {
@@ -189,10 +195,9 @@ public class TypingManager : MonoBehaviour
 
         sharedGuideBeam.transform.position = basePos + new Vector3(0f, beamYOffset, 0f);
 
-        // 担当プレイヤーの色を反映
         if (tintBeamByAssignedPlayer && sharedBeamRenderer != null)
         {
-            Color c = (owner == 1 || owner == 2) ? GetPlayerColor(owner) : Color.cyan;
+            Color c = (owner >= 1) ? GetPlayerColor(owner) : Color.cyan;
             Color baseCol = c;
             baseCol.a = beamAlpha;
 
@@ -218,9 +223,16 @@ public class TypingManager : MonoBehaviour
 
     void Start()
     {
-        // キャラクター選択画面で選んだ設定を反映
-        showBeamForPlayer1 = GameSetupData.player1ShowGuide;
-        showBeamForPlayer2 = GameSetupData.player2ShowGuide;
+        // キャラクター選択画面で選んだ各プレイヤー（1P〜4P）のガイド設定を反映
+        if (showBeamForPlayers == null || showBeamForPlayers.Length < GameSetupData.MaxPlayers)
+        {
+            showBeamForPlayers = new bool[GameSetupData.MaxPlayers];
+        }
+
+        for (int i = 0; i < GameSetupData.MaxPlayers; i++)
+        {
+            showBeamForPlayers[i] = GameSetupData.GetShowGuide(i);
+        }
 
         ResetAndShufflePool();
         LoadNextWord();
@@ -278,7 +290,7 @@ public class TypingManager : MonoBehaviour
         UpdateUI();
     }
 
-    // 単語の各文字に「赤(1)」または「青(2)」を割り振る
+    // 単語の各文字に参加人数（1 〜 ActivePlayerCount）の範囲で担当を割り振る
     private void BuildCharAssignments()
     {
         if (string.IsNullOrEmpty(typingTargetWord))
@@ -287,26 +299,31 @@ public class TypingManager : MonoBehaviour
             return;
         }
 
+        int playerCount = ActivePlayerCount;
+        int clampedStart = Mathf.Clamp(startPlayerIndex, 1, playerCount);
+        int currentAssign = clampedStart;
+
         charAssignedPlayers = new int[typingTargetWord.Length];
-        int currentAssign = (startPlayerIndex == 2) ? 2 : 1;
 
         for (int i = 0; i < typingTargetWord.Length; i++)
         {
             charAssignedPlayers[i] = currentAssign;
             if (assignColorPerCharacter)
             {
-                currentAssign = (currentAssign == 1) ? 2 : 1;
+                currentAssign++;
+                if (currentAssign > playerCount)
+                {
+                    currentAssign = 1;
+                }
             }
         }
     }
 
-    // 既存互換（プレイヤー指定なし）
     public void AppendChar(char c)
     {
         AppendChar(c, null);
     }
 
-    // プレイヤー情報付き判定（成功/失敗）
     public void AppendChar(char c, PlayerController typist)
     {
         if (!GameStartCountdown.IsGameplayActive) return;
@@ -326,7 +343,6 @@ public class TypingManager : MonoBehaviour
             isPlayerMatch = (typistIndex == requiredPlayer);
         }
 
-        // 文字が一致し、かつ担当プレイヤーも合っていれば「成功」
         if (isCharMatch && isPlayerMatch)
         {
             HandleSuccess(typistIndex);
@@ -341,7 +357,6 @@ public class TypingManager : MonoBehaviour
     {
         if (correctKeySound != null) audioSource.PlayOneShot(correctKeySound);
 
-        // 正解した瞬間に 1文字ずつ ScoreManager へ反映（1P=5pt, 2P=2pt など）
         if (ScoreManager.Instance != null)
         {
             ScoreManager.Instance.AddScoreOnChar(typistIndex);
@@ -405,10 +420,13 @@ public class TypingManager : MonoBehaviour
         Debug.Log($"判定【失敗】: {reason} - コンボリセット");
     }
 
-    private Color GetPlayerColor(int playerIdx)
+    private Color GetPlayerColor(int playerNumber)
     {
-        if (playerIdx == 1) return redPlayerColor;
-        if (playerIdx == 2) return bluePlayerColor;
+        int idx = playerNumber - 1;
+        if (playerColors != null && idx >= 0 && idx < playerColors.Length)
+        {
+            return playerColors[idx];
+        }
         return Color.white;
     }
 
@@ -427,12 +445,10 @@ public class TypingManager : MonoBehaviour
 
                 if (i < nextCharIndex)
                 {
-                    // 入力済みの文字
                     sb.Append($"<color=#{typedHex}>{ch}</color>");
                 }
                 else
                 {
-                    // 未入力の文字：赤(1P) / 青(2P) で色分け
                     int owner = (charAssignedPlayers != null && i < charAssignedPlayers.Length)
                         ? charAssignedPlayers[i]
                         : 0;
@@ -440,7 +456,6 @@ public class TypingManager : MonoBehaviour
 
                     if (i == nextCharIndex)
                     {
-                        // 次に打つべき文字は太字＆少し大きくして強調
                         sb.Append($"<b><size=115%><color=#{colorHex}>{ch}</color></size></b>");
                     }
                     else
