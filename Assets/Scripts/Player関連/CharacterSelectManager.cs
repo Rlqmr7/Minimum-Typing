@@ -7,32 +7,21 @@ using UnityEngine.UI;
 public class CharacterSelectManager : MonoBehaviour
 {
     [Header("シーン遷移設定")]
-    [Tooltip("ボタンを押したときに移動するシーン名（例: PlayScene）")]
     public string gameSceneName = "PlayScene";
 
-    [Header("各プレイヤー（1P〜4P / 要素数4）のUI表示")]
-    [Tooltip("各プレイヤー枠の親オブジェクト（要素数4：0=1P, 1=2P, 2=3P, 3=4P。任意）")]
+    [Header("各プレイヤー（1P〜4P / 要素数4）のUI")]
     public GameObject[] playerSlotRoots = new GameObject[GameSetupData.MaxPlayers];
-
-    [Tooltip("各プレイヤーの選択中モード表示テキスト（要素数4）")]
     public TextMeshProUGUI[] roleTexts = new TextMeshProUGUI[GameSetupData.MaxPlayers];
-
-    [Tooltip("各プレイヤーの説明文テキスト（要素数4）")]
     public TextMeshProUGUI[] descriptionTexts = new TextMeshProUGUI[GameSetupData.MaxPlayers];
 
     [Header("進むボタンと10秒ロック")]
     public Button proceedButton;
-    [Tooltip("画面遷移してからボタンを有効化するまでの秒数")]
     public float proceedButtonLockDuration = 10f;
-    [Tooltip("残り秒数を表示するテキスト（任意）")]
     public TextMeshProUGUI lockCountdownText;
 
     [Header("コントローラー操作設定")]
-    [Tooltip("スティックを倒したときの連打防止クールタイム（秒）")]
     public float stickRepeatCooldown = 0.22f;
-    [Tooltip("スティック左右の判定しきい値")]
-    [Range(0.2f, 0.9f)]
-    public float stickThreshold = 0.55f;
+    [Range(0.2f, 0.9f)] public float stickThreshold = 0.55f;
 
     private readonly float[] stickCooldownTimers = new float[GameSetupData.MaxPlayers];
     private float remainingLockTimer = 0f;
@@ -54,11 +43,7 @@ public class CharacterSelectManager : MonoBehaviour
     {
         if (!canProceed)
         {
-            remainingLockTimer -= Time.deltaTime;
-            if (remainingLockTimer <= 0f)
-            {
-                remainingLockTimer = 0f;
-            }
+            remainingLockTimer = Mathf.Max(0f, remainingLockTimer - Time.deltaTime);
             UpdateProceedLockState();
         }
 
@@ -66,20 +51,15 @@ public class CharacterSelectManager : MonoBehaviour
 
         for (int i = 0; i < GameSetupData.MaxPlayers; i++)
         {
-            if (stickCooldownTimers[i] > 0f)
-            {
-                stickCooldownTimers[i] -= Time.deltaTime;
-            }
+            if (stickCooldownTimers[i] > 0f) stickCooldownTimers[i] -= Time.deltaTime;
         }
 
         var gamepads = Gamepad.all;
-
-        // 接続されているコントローラーを各プレイヤー枠へ割り当て
         for (int i = 0; i < activeCount; i++)
         {
             if (i < gamepads.Count)
             {
-                HandlePlayerPadInput(gamepads[i], i, ref stickCooldownTimers[i]);
+                HandlePadInput(gamepads[i], i, ref stickCooldownTimers[i]);
 
                 if (canProceed && (gamepads[i].startButton.wasPressedThisFrame || gamepads[i].buttonSouth.wasPressedThisFrame))
                 {
@@ -89,16 +69,16 @@ public class CharacterSelectManager : MonoBehaviour
             }
         }
 
-        // キーボードテスト用（A/D または ←/→ で1P切り替え、Enterで次へ）
+        // キーボードテスト用（1Pキャラを切り替え）
         if (Keyboard.current != null)
         {
             if (Keyboard.current.aKey.wasPressedThisFrame || Keyboard.current.leftArrowKey.wasPressedThisFrame)
             {
-                SetPlayerBeginner(0, false);
+                CycleCharacter(0, -1);
             }
             else if (Keyboard.current.dKey.wasPressedThisFrame || Keyboard.current.rightArrowKey.wasPressedThisFrame)
             {
-                SetPlayerBeginner(0, true);
+                CycleCharacter(0, 1);
             }
 
             if (canProceed && Keyboard.current.enterKey.wasPressedThisFrame)
@@ -108,78 +88,54 @@ public class CharacterSelectManager : MonoBehaviour
         }
     }
 
-    private void UpdateProceedLockState()
-    {
-        canProceed = remainingLockTimer <= 0f;
-
-        if (proceedButton != null)
-        {
-            proceedButton.interactable = canProceed;
-        }
-
-        if (lockCountdownText != null)
-        {
-            if (!canProceed)
-            {
-                int sec = Mathf.CeilToInt(remainingLockTimer);
-                lockCountdownText.text = $"あと {sec} 秒でプレイシーンへ進めます";
-            }
-            else
-            {
-                lockCountdownText.text = "";
-            }
-        }
-    }
-
-    private void HandlePlayerPadInput(Gamepad pad, int playerIndex, ref float cooldownTimer)
+    private void HandlePadInput(Gamepad pad, int playerIndex, ref float cooldown)
     {
         if (pad == null) return;
 
         if (pad.dpad.left.wasPressedThisFrame)
         {
-            SetPlayerBeginner(playerIndex, false);
-            cooldownTimer = stickRepeatCooldown;
+            CycleCharacter(playerIndex, -1);
+            cooldown = stickRepeatCooldown;
             return;
         }
         if (pad.dpad.right.wasPressedThisFrame)
         {
-            SetPlayerBeginner(playerIndex, true);
-            cooldownTimer = stickRepeatCooldown;
+            CycleCharacter(playerIndex, 1);
+            cooldown = stickRepeatCooldown;
             return;
         }
 
-        if (cooldownTimer <= 0f)
+        if (cooldown <= 0f)
         {
             float x = pad.leftStick.x.ReadValue();
             if (x <= -stickThreshold)
             {
-                SetPlayerBeginner(playerIndex, false);
-                cooldownTimer = stickRepeatCooldown;
+                CycleCharacter(playerIndex, -1);
+                cooldown = stickRepeatCooldown;
             }
             else if (x >= stickThreshold)
             {
-                SetPlayerBeginner(playerIndex, true);
-                cooldownTimer = stickRepeatCooldown;
+                CycleCharacter(playerIndex, 1);
+                cooldown = stickRepeatCooldown;
             }
         }
     }
 
-    public void SetPlayerBeginner(int playerIndex, bool isBeginner)
+    public void CycleCharacter(int playerIndex, int delta)
     {
-        if (playerIndex < 0 || playerIndex >= GameSetupData.MaxPlayers) return;
-        GameSetupData.SetShowGuide(playerIndex, isBeginner);
+        int count = System.Enum.GetValues(typeof(PlayerCharacterType)).Length;
+        int current = (int)GameSetupData.GetCharacter(playerIndex);
+        int next = (current + delta + count) % count;
+        GameSetupData.SetCharacter(playerIndex, (PlayerCharacterType)next);
         RefreshUI();
     }
 
-    // 既存の1P/2P呼び出し互換用
-    public void SetPlayer1Beginner(bool isBeginner)
+    // UIボタンから直接指定したい場合用（例: 0, 1）
+    public void SelectCharacter(int playerIndex, int characterIndex)
     {
-        SetPlayerBeginner(0, isBeginner);
-    }
-
-    public void SetPlayer2Beginner(bool isBeginner)
-    {
-        SetPlayerBeginner(1, isBeginner);
+        if (!System.Enum.IsDefined(typeof(PlayerCharacterType), characterIndex)) return;
+        GameSetupData.SetCharacter(playerIndex, (PlayerCharacterType)characterIndex);
+        RefreshUI();
     }
 
     private void RefreshUI()
@@ -188,34 +144,63 @@ public class CharacterSelectManager : MonoBehaviour
 
         for (int i = 0; i < GameSetupData.MaxPlayers; i++)
         {
-            bool isActivePlayer = i < activeCount;
+            bool active = i < activeCount;
 
             if (playerSlotRoots != null && i < playerSlotRoots.Length && playerSlotRoots[i] != null)
             {
-                playerSlotRoots[i].SetActive(isActivePlayer);
+                playerSlotRoots[i].SetActive(active);
             }
+
+            PlayerCharacterType type = GameSetupData.GetCharacter(i);
+            GetCharacterTexts(type, out string title, out string desc);
 
             if (roleTexts != null && i < roleTexts.Length && roleTexts[i] != null)
             {
-                roleTexts[i].gameObject.SetActive(isActivePlayer);
-                if (isActivePlayer)
-                {
-                    bool beginner = GameSetupData.GetShowGuide(i);
-                    roleTexts[i].text = beginner ? "初心者用（ガイドあり）" : "慣れてる人用（ガイドなし）";
-                }
+                roleTexts[i].gameObject.SetActive(active);
+                if (active) roleTexts[i].text = title;
             }
 
             if (descriptionTexts != null && i < descriptionTexts.Length && descriptionTexts[i] != null)
             {
-                descriptionTexts[i].gameObject.SetActive(isActivePlayer);
-                if (isActivePlayer)
-                {
-                    bool beginner = GameSetupData.GetShowGuide(i);
-                    descriptionTexts[i].text = beginner
-                        ? "ガイドで次のキーを教えてくれる！"
-                        : "ガイドなし＆少し鈍足！";
-                }
+                descriptionTexts[i].gameObject.SetActive(active);
+                if (active) descriptionTexts[i].text = desc;
             }
+        }
+    }
+
+    private void GetCharacterTexts(PlayerCharacterType type, out string title, out string desc)
+    {
+        switch (type)
+        {
+            case PlayerCharacterType.BeginnerAlien:
+                title = "初心者用宇宙人";
+                desc = "キー上に自分の色の柱ガイドあり／スコアは低め";
+                break;
+            case PlayerCharacterType.FastAlien:
+                title = "足速い宇宙人";
+                desc = "移動速度が速い／スコアは低め";
+                break;
+            case PlayerCharacterType.SlowAlien:
+                title = "足遅い宇宙人";
+                desc = "移動速度が遅い／スコアは一番高い";
+                break;
+            default:
+                title = "ノーマル宇宙人";
+                desc = "特殊効果なし／スコアは普通";
+                break;
+        }
+    }
+
+    private void UpdateProceedLockState()
+    {
+        canProceed = remainingLockTimer <= 0f;
+        if (proceedButton != null) proceedButton.interactable = canProceed;
+
+        if (lockCountdownText != null)
+        {
+            lockCountdownText.text = !canProceed
+                ? $"あと {Mathf.CeilToInt(remainingLockTimer)} 秒でプレイシーンへ進めます"
+                : "";
         }
     }
 

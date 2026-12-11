@@ -11,8 +11,8 @@ public class PlayerController : MonoBehaviour
     private CapsuleCollider col;
     private PlayerInput playerInput;
 
-    [Header("マルチプレイ識別（1=赤, 2=青）")]
-    [Tooltip("1 = 赤プレイヤー, 2 = 青プレイヤー")]
+    [Header("マルチプレイ識別（1〜4）")]
+    [Tooltip("1 = 1P, 2 = 2P, 3 = 3P, 4 = 4P")]
     [SerializeField] private int playerIndex = 1;
     [SerializeField] private Color playerColor = new Color(1.0f, 0.25f, 0.25f);
     [Tooltip("プレイヤーカラーを反映するRenderer（任意）")]
@@ -26,21 +26,18 @@ public class PlayerController : MonoBehaviour
     public float maxSpeed = 7f;
     public float dashSpeedMultiplier = 1.8f;
 
-    [Header("キャラ選択連動（慣れてる人用＝鈍足・ガイドなし）")]
-    [Tooltip("開始時にGameSetupDataから初心者/慣れてる人設定を反映するか")]
+    [Header("キャラ選択連動（宇宙人4種）")]
+    [Tooltip("開始時にGameSetupDataから選択キャラの移動速度倍率を反映するか")]
     public bool applyRoleFromGameSetup = true;
-    [Tooltip("慣れてる人用（ガイドなし）のときの移動速度倍率（例: 0.75 = 75%）")]
-    [Range(0.2f, 1.0f)]
-    public float expertSpeedMultiplier = 0.75f;
-    [Tooltip("慣れてる人用の鈍足中にデバフ色へ変えないか")]
-    public bool keepNormalColorForExpert = true;
+    [Tooltip("キャラ選択による速度変更中にデバフ色へ変えないか")]
+    public bool keepNormalColorForCharacterSpeed = true;
 
-    [Header("キャラ単体デバフ設定")]
-    [Tooltip("チェックを入れるとこのキャラに常時速度デバフを掛ける")]
+    [Header("キャラ単体デバフ／速度倍率設定")]
+    [Tooltip("チェックを入れるとこのキャラに常時速度倍率を掛ける")]
     public bool enablePermanentDebuff = false;
-    [Tooltip("常時デバフ時の移動速度倍率（例: 0.6 = 60%の速度）")]
-    [Range(0.1f, 1.5f)]
-    public float permanentSpeedMultiplier = 0.6f;
+    [Tooltip("常時速度倍率（例: 0.75 = 75%、1.35 = 135%）")]
+    [Range(0.1f, 2.0f)]
+    public float permanentSpeedMultiplier = 1.0f;
     [Tooltip("デバフ中にキャラの色を変えるか")]
     public bool tintOnDebuff = true;
     public Color debuffTint = new Color(0.55f, 0.35f, 0.85f);
@@ -129,35 +126,31 @@ public class PlayerController : MonoBehaviour
 
     public void ApplyRoleSettingFromGameSetup()
     {
-        // true = 初心者用（ガイドあり・通常速度）
-        // false = 慣れてる人用（ガイドなし・鈍足）
-        bool isBeginner = true;
+        int slotIndex = Mathf.Clamp(playerIndex - 1, 0, GameSetupData.MaxPlayers - 1);
+        PlayerCharacterType character = GameSetupData.GetCharacter(slotIndex);
+        float speedMultiplier = Mathf.Clamp(GameSetupData.GetMoveSpeedMultiplier(slotIndex), 0.1f, 2.0f);
 
-        if (playerIndex == 1)
+        switch (character)
         {
-            isBeginner = GameSetupData.player1ShowGuide;
-        }
-        else if (playerIndex == 2)
-        {
-            isBeginner = GameSetupData.player2ShowGuide;
-        }
+            case PlayerCharacterType.FastAlien:
+                enablePermanentDebuff = true;
+                permanentSpeedMultiplier = speedMultiplier;
+                if (keepNormalColorForCharacterSpeed) tintOnDebuff = false;
+                break;
 
-        if (isBeginner)
-        {
-            enablePermanentDebuff = false;
-            if (keepNormalColorForExpert)
-            {
-                tintOnDebuff = true;
-            }
-        }
-        else
-        {
-            enablePermanentDebuff = true;
-            permanentSpeedMultiplier = Mathf.Clamp(expertSpeedMultiplier, 0.2f, 1.0f);
-            if (keepNormalColorForExpert)
-            {
-                tintOnDebuff = false;
-            }
+            case PlayerCharacterType.SlowAlien:
+                enablePermanentDebuff = true;
+                permanentSpeedMultiplier = speedMultiplier;
+                if (keepNormalColorForCharacterSpeed) tintOnDebuff = false;
+                break;
+
+            case PlayerCharacterType.BeginnerAlien:
+            case PlayerCharacterType.NormalAlien:
+            default:
+                enablePermanentDebuff = false;
+                permanentSpeedMultiplier = 1.0f;
+                if (keepNormalColorForCharacterSpeed) tintOnDebuff = true;
+                break;
         }
 
         lastDebuffVisualState = IsDebuffed;
@@ -195,14 +188,14 @@ public class PlayerController : MonoBehaviour
     }
 
     /// <summary>
-    /// キャラ単体の常時デバフをスクリプトから切り替える
+    /// キャラ単体の常時速度倍率をスクリプトから切り替える
     /// </summary>
     public void SetPermanentDebuff(bool enabled, float multiplier = -1f)
     {
         enablePermanentDebuff = enabled;
         if (multiplier > 0f)
         {
-            permanentSpeedMultiplier = Mathf.Clamp(multiplier, 0.1f, 1.5f);
+            permanentSpeedMultiplier = Mathf.Clamp(multiplier, 0.1f, 2.0f);
         }
         RefreshDebuffVisual();
     }
@@ -223,6 +216,7 @@ public class PlayerController : MonoBehaviour
     public void ClearDebuffs()
     {
         enablePermanentDebuff = false;
+        permanentSpeedMultiplier = 1.0f;
         slowDebuffTimer = 0f;
         timedSlowMultiplier = 1f;
         RefreshDebuffVisual();
@@ -418,11 +412,11 @@ public class PlayerController : MonoBehaviour
             isDashing = Keyboard.current.shiftKey.isPressed;
         }
 
-        float debuffMult = 1f;
-        if (enablePermanentDebuff) debuffMult *= permanentSpeedMultiplier;
-        if (slowDebuffTimer > 0f) debuffMult *= timedSlowMultiplier;
+        float speedMult = 1f;
+        if (enablePermanentDebuff) speedMult *= permanentSpeedMultiplier;
+        if (slowDebuffTimer > 0f) speedMult *= timedSlowMultiplier;
 
-        float currentMaxSpeed = maxSpeed * debuffMult * (isDashing ? dashSpeedMultiplier : 1f);
+        float currentMaxSpeed = maxSpeed * speedMult * (isDashing ? dashSpeedMultiplier : 1f);
 
         Vector3 inputVelocity = new Vector3(moveInput.x * currentMaxSpeed, 0f, moveInput.y * currentMaxSpeed);
         Vector3 targetVelocity = inputVelocity + new Vector3(externalWindVelocity.x, 0f, externalWindVelocity.z);

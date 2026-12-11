@@ -755,6 +755,8 @@ MonoBehaviour:
       m_LigatureGlyphID: 2351
     - m_ComponentGlyphIDs: 2e09000033410000
       m_LigatureGlyphID: 2352
+    - m_ComponentGlyphIDs: 80090000750900007a090000
+      m_LigatureGlyphID: 12834
     m_GlyphPairAdjustmentRecords:
     - m_FirstAdjustmentRecord:
         m_GlyphIndex: 4
@@ -23760,6 +23762,22 @@ MonoBehaviour:
       m_BaseGlyphAnchorPoint:
         m_XCoordinate: -18.457031
         m_YCoordinate: -5.2734375
+      m_MarkGlyphID: 16691
+      m_MarkPositionAdjustment:
+        m_XPositionAdjustment: -64.2041
+        m_YPositionAdjustment: -10.986328
+    - m_BaseGlyphID: 2432
+      m_BaseGlyphAnchorPoint:
+        m_XCoordinate: -5.932617
+        m_YCoordinate: 11.865234
+      m_MarkGlyphID: 16690
+      m_MarkPositionAdjustment:
+        m_XPositionAdjustment: -64.2041
+        m_YPositionAdjustment: -10.986328
+    - m_BaseGlyphID: 2432
+      m_BaseGlyphAnchorPoint:
+        m_XCoordinate: -5.932617
+        m_YCoordinate: 11.865234
       m_MarkGlyphID: 16691
       m_MarkPositionAdjustment:
         m_XPositionAdjustment: -64.2041

@@ -14,14 +14,21 @@ public class ScoreManager : MonoBehaviour
     [Tooltip("コンボ更新時に拡大させる対象（空ならcomboTextを使う）")]
     public RectTransform comboPunchTarget;
 
-    [Header("押した瞬間のポイント設定")]
+    [Header("キャラ別ポイント設定（低め=1, 普通=3, 高め=5）")]
+    [Tooltip("キャラ選択（GameSetupData）に応じて1/3/5ptを適用するか")]
+    public bool useCharacterPoints = true;
+    public int lowPoints = 1;
+    public int normalPoints = 3;
+    public int highPoints = 5;
+
+    [Header("フォールバック用ポイント設定（キャラ連動OFFや未指定時）")]
     [Tooltip("1Pがキーを押した瞬間の獲得ポイント")]
     public int p1PointsOnPress = 5;
     [Tooltip("2Pがキーを押した瞬間の獲得ポイント")]
     public int p2PointsOnPress = 2;
     [Tooltip("その他のプレイヤー番号（3P以降や未指定時）の獲得ポイント")]
     public int defaultOtherPlayerPointsOnPress = 1;
-    [Tooltip("押した瞬間のポイントにコンボ倍率を掛けるか（falseなら1P=5, 2P=2をそのまま加算）")]
+    [Tooltip("押した瞬間のポイントにコンボ倍率を掛けるか（falseなら固定ポイントをそのまま加算）")]
     public bool multiplyByComboOnPress = false;
     [Tooltip("押した瞬間にコンボも増やすか")]
     public bool incrementComboOnPress = true;
@@ -88,7 +95,7 @@ public class ScoreManager : MonoBehaviour
     }
 
     /// <summary>
-    /// キーを押した瞬間に呼ぶ（1P=5pt, 2P=2pt などプレイヤー別に即加算）
+    /// キーを押した瞬間に呼ぶ（キャラ別：低め=1 / 普通=3 / 高め=5）
     /// </summary>
     public void AddScoreOnChar(int playerIndex)
     {
@@ -98,8 +105,8 @@ public class ScoreManager : MonoBehaviour
         }
 
         int basePoints = GetPointsForPlayer(playerIndex);
-        int multiplier = multiplyByComboOnPress ? Mathf.Max(1, comboCount) : 1;
-        int earnedScore = basePoints * multiplier;
+        int comboMultiplier = multiplyByComboOnPress ? Mathf.Max(1, comboCount) : 1;
+        int earnedScore = Mathf.RoundToInt(basePoints * comboMultiplier);
         currentScore += earnedScore;
 
         Debug.Log($"キー押下即反映！({playerIndex}P) +{earnedScore}pt / {comboCount}コンボ (合計: {currentScore})");
@@ -108,6 +115,22 @@ public class ScoreManager : MonoBehaviour
 
     private int GetPointsForPlayer(int playerIndex)
     {
+        if (useCharacterPoints && playerIndex >= 1 && playerIndex <= GameSetupData.MaxPlayers)
+        {
+            PlayerCharacterType character = GameSetupData.GetCharacter(playerIndex - 1);
+            switch (character)
+            {
+                case PlayerCharacterType.BeginnerAlien:
+                case PlayerCharacterType.FastAlien:
+                    return lowPoints;
+                case PlayerCharacterType.SlowAlien:
+                    return highPoints;
+                case PlayerCharacterType.NormalAlien:
+                default:
+                    return normalPoints;
+            }
+        }
+
         switch (playerIndex)
         {
             case 1:

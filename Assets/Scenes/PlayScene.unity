@@ -17506,7 +17506,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 957725718}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 38.59808}
+  m_LocalPosition: {x: 0, y: 0, z: 39.38}
   m_LocalScale: {x: 2.487997, y: 2.043302, z: 1.6896486}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -20688,15 +20688,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 623ca4c9a67cb7845bfcda0a6b6c568d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  playerIndex: 2
+  playerIndex: 3
   playerColor: {r: 1, g: 0.8689122, b: 0, a: 1}
   bodyRenderers: []
   moveForce: 40
   maxSpeed: 14
   dashSpeedMultiplier: 1
   applyRoleFromGameSetup: 1
-  expertSpeedMultiplier: 0.5
-  keepNormalColorForExpert: 1
+  keepNormalColorForCharacterSpeed: 1
   enablePermanentDebuff: 0
   permanentSpeedMultiplier: 0.5
   tintOnDebuff: 0
@@ -27568,8 +27567,7 @@ MonoBehaviour:
   maxSpeed: 14
   dashSpeedMultiplier: 1
   applyRoleFromGameSetup: 1
-  expertSpeedMultiplier: 0.5
-  keepNormalColorForExpert: 1
+  keepNormalColorForCharacterSpeed: 1
   enablePermanentDebuff: 0
   permanentSpeedMultiplier: 0.5
   tintOnDebuff: 0
@@ -27898,7 +27896,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0.050001, y: -0.01}
+  m_AnchoredPosition: {x: -0.51, y: -0.01}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1552669353
@@ -36661,15 +36659,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 623ca4c9a67cb7845bfcda0a6b6c568d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  playerIndex: 2
+  playerIndex: 4
   playerColor: {r: 0, g: 1, b: 0.0021354556, a: 1}
   bodyRenderers: []
   moveForce: 40
   maxSpeed: 14
   dashSpeedMultiplier: 1
   applyRoleFromGameSetup: 1
-  expertSpeedMultiplier: 0.5
-  keepNormalColorForExpert: 1
+  keepNormalColorForCharacterSpeed: 1
   enablePermanentDebuff: 0
   permanentSpeedMultiplier: 0.5
   tintOnDebuff: 0
