@@ -1073,14 +1073,13 @@ MonoBehaviour:
   - text: "janpu\n\u30B8\u30E3\u30F3\u30D7"
   - text: "ningen\n\u30CB\u30F3\u30B2\u30F3"
   - text: "uchuu\n\u5B87\u5B99"
-  - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
   - text: "roketto\n\u30ED\u30B1\u30C3\u30C8"
   - text: "tasukete\n\u30BF\u30B9\u30B1\u30C6"
   - text: "oikakero\n\u30AA\u30A4\u30AB\u30B1\u30ED"
   - text: "bosugakita\n\u30DC\u30B9\u30AC\u30AD\u30BF"
   - text: "kagiwosagase\n\u30AB\u30AE\u30F2\u30B5\u30AC\u30BB"
   - text: "wareware\n\u30EF\u30EC\u30EF\u30EC"
-  - text: "sorawotabe\n\u30BD\u30E9\u30F2\u30C8\u30D9"
+  - text: "sorawotobe\n\u30BD\u30E9\u30F2\u30C8\u30D9"
   - text: "hayakunigero\n\u30CF\u30E4\u30AF\u30CB\u30B2\u30ED"
   - text: "tekigakita\n\u30C6\u30AD\u30AC\u30AD\u30BF"
   - text: "maenisusume\n\u30DE\u30A8\u30CB\u30B9\u30B9\u30E1"
@@ -1093,7 +1092,6 @@ MonoBehaviour:
   - text: "usironichuui\n\u30A6\u30B7\u30ED\u30CB\u30C1\u30E5\u30A6\u30A4"
   - text: "jikanganaizo\n\u30B8\u30AB\u30F3\u30AC\u30CA\u30A4\u30BE"
   - text: "konbowotsunage\n\u30B3\u30F3\u30DC\u30F2\u30C4\u30CA\u30B2"
-  - text: "saigomadeganbare\n\u30B5\u30A4\u30B4\u30DE\u30C7\u30AC\u30F3\u30D0\u30EC"
   - text: street
   - text: target
   - text: galaxy
@@ -1123,7 +1121,7 @@ Transform:
   m_GameObject: {fileID: 56315911}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 446.32, y: -37.014, z: -34.122}
+  m_LocalPosition: {x: 363, y: 60, z: -34.122}
   m_LocalScale: {x: 19.103695, y: 19.103695, z: 19.103695}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -17745,9 +17743,14 @@ MonoBehaviour:
   timerText: {fileID: 119734615}
   warningText: {fileID: 646749439}
   timeLimit: 150
-  warningTriggerSeconds: 30
+  firstWarningSeconds: 30
+  firstWarningMessage: "\u6B8B\u308A30\u79D2"
+  secondWarningSeconds: 10
+  secondWarningMessage: "\u6B8B\u308A10\u79D2"
   warningDisplayDuration: 3
-  warningMessage: "\u6B8B\u308A30\u79D2"
+  timeUpMessage: TIME UP
+  timeUpDisplayDuration: 3
+  resultSceneName: ResultScene
 --- !u!4 &976923611
 Transform:
   m_ObjectHideFlags: 0

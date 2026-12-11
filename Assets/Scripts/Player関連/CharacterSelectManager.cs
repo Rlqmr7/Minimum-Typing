@@ -174,7 +174,7 @@ public class CharacterSelectManager : MonoBehaviour
         {
             case PlayerCharacterType.BeginnerAlien:
                 title = "初心者用宇宙人";
-                desc = "キー上に自分の色の柱ガイドあり／スコアは低め";
+                desc = "キーにガイドあり／スコアは低め";
                 break;
             case PlayerCharacterType.FastAlien:
                 title = "足速い宇宙人";
