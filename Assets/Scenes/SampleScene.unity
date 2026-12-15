@@ -1624,6 +1624,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1003942068}
   m_SourcePrefab: {fileID: 100100000, guid: fec5f6bc10d24554892ff65ff65da487, type: 3}
+--- !u!1 &204473405 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4683849804331954680, guid: b421bd88c64d2c34c916ba4bf41dce11, type: 3}
+  m_PrefabInstance: {fileID: 1107109472}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &206802685
 GameObject:
   m_ObjectHideFlags: 0
@@ -13450,8 +13455,7 @@ MonoBehaviour:
   maxSpeed: 7
   dashSpeedMultiplier: 1.8
   applyRoleFromGameSetup: 1
-  expertSpeedMultiplier: 0.75
-  keepNormalColorForExpert: 1
+  keepNormalColorForCharacterSpeed: 1
   enablePermanentDebuff: 0
   permanentSpeedMultiplier: 0.6
   tintOnDebuff: 1
@@ -14470,6 +14474,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: VFX_Wind_Flows_Trails_02_Fast
       objectReference: {fileID: 0}
+    - target: {fileID: 4683849804331954680, guid: b421bd88c64d2c34c916ba4bf41dce11, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -15265,6 +15273,10 @@ MonoBehaviour:
   comboText: {fileID: 1783610439}
   scorePunchTarget: {fileID: 238805647}
   comboPunchTarget: {fileID: 1783610438}
+  useCharacterPoints: 1
+  lowPoints: 1
+  normalPoints: 3
+  highPoints: 5
   p1PointsOnPress: 5
   p2PointsOnPress: 2
   defaultOtherPlayerPointsOnPress: 1
@@ -16390,6 +16402,9 @@ MonoBehaviour:
   useObjectForward: 1
   customWindDirection: {x: 0, y: 0, z: 1}
   maxWindSpeed: 7
+  maxCloseWindSpeed: 4
+  nearOriginDistance: 1.2
+  nearOriginMultiplier: 0.3
   maxDistance: 40
   falloffCurve:
     serializedVersion: 2
@@ -16426,6 +16441,8 @@ MonoBehaviour:
     m_RotationOrder: 4
   isFanActive: 1
   windParticles: {fileID: 2638676172606062523, guid: b421bd88c64d2c34c916ba4bf41dce11, type: 3}
+  windEffectRoot: {fileID: 204473405}
+  hideParticlesObjectOnOff: 1
   fanBlades: {fileID: 0}
   bladeRotateSpeed: 720
 --- !u!65 &1388251053
@@ -17728,7 +17745,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameTimer
   timerText: {fileID: 933061201}
+  warningText: {fileID: 0}
   timeLimit: 150
+  firstWarningSeconds: 30
+  firstWarningMessage: "\u6B8B\u308A30\u79D2"
+  secondWarningSeconds: 10
+  secondWarningMessage: "\u6B8B\u308A10\u79D2"
+  warningDisplayDuration: 3
+  timeUpMessage: "\u30BF\u30A4\u30E0\u30A2\u30C3\u30D7"
+  timeUpDisplayDuration: 3
+  resultSceneName: ResultScene
 --- !u!4 &1591615845
 Transform:
   m_ObjectHideFlags: 0
