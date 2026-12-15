@@ -13450,8 +13450,7 @@ MonoBehaviour:
   maxSpeed: 7
   dashSpeedMultiplier: 1.8
   applyRoleFromGameSetup: 1
-  expertSpeedMultiplier: 0.75
-  keepNormalColorForExpert: 1
+  keepNormalColorForCharacterSpeed: 1
   enablePermanentDebuff: 0
   permanentSpeedMultiplier: 0.6
   tintOnDebuff: 1
@@ -15265,6 +15264,10 @@ MonoBehaviour:
   comboText: {fileID: 1783610439}
   scorePunchTarget: {fileID: 238805647}
   comboPunchTarget: {fileID: 1783610438}
+  useCharacterPoints: 1
+  lowPoints: 1
+  normalPoints: 3
+  highPoints: 5
   p1PointsOnPress: 5
   p2PointsOnPress: 2
   defaultOtherPlayerPointsOnPress: 1
@@ -17728,7 +17731,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameTimer
   timerText: {fileID: 933061201}
+  warningText: {fileID: 0}
   timeLimit: 150
+  firstWarningSeconds: 30
+  firstWarningMessage: "\u6B8B\u308A30\u79D2"
+  secondWarningSeconds: 10
+  secondWarningMessage: "\u6B8B\u308A10\u79D2"
+  warningDisplayDuration: 3
+  timeUpMessage: "\u30BF\u30A4\u30E0\u30A2\u30C3\u30D7"
+  timeUpDisplayDuration: 3
+  resultSceneName: ResultScene
 --- !u!4 &1591615845
 Transform:
   m_ObjectHideFlags: 0
@@ -20094,7 +20106,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: b09e449409222e64b99aee76e8630bed, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7725770432864413785, guid: b09e449409222e64b99aee76e8630bed, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
