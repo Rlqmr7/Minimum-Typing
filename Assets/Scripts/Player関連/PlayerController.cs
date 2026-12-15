@@ -76,6 +76,9 @@ public class PlayerController : MonoBehaviour
     [Header("エフェクト設定")]
     public ParticleSystem dustEffect;
 
+    [Header("デバッグ設定")]
+    public bool logWindDebug = true;
+
     private bool isGrounded;
     private bool isHipDropping = false;
     private bool isDashing = false;
@@ -286,6 +289,10 @@ public class PlayerController : MonoBehaviour
     public void AddExternalWind(Vector3 windVelocity)
     {
         externalWindVelocity += windVelocity;
+        if (rb != null && windVelocity.sqrMagnitude > 0.0001f)
+        {
+            rb.WakeUp();
+        }
     }
 
     void Update()
@@ -426,6 +433,11 @@ public class PlayerController : MonoBehaviour
 
         Vector3 inputVelocity = new Vector3(moveInput.x * currentMaxSpeed, 0f, moveInput.y * currentMaxSpeed);
         Vector3 targetVelocity = inputVelocity + new Vector3(externalWindVelocity.x, 0f, externalWindVelocity.z);
+
+        if (logWindDebug && externalWindVelocity.sqrMagnitude > 0.01f)
+        {
+            Debug.Log($"[{name} 風受信] wind={externalWindVelocity}, targetVel={targetVelocity}, currentVel={rb.linearVelocity}");
+        }
 
         Vector3 velocityChange = targetVelocity - rb.linearVelocity;
         velocityChange.y = 0f;
