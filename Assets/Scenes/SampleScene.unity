@@ -20120,7 +20120,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: b09e449409222e64b99aee76e8630bed, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7725770432864413785, guid: b09e449409222e64b99aee76e8630bed, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
