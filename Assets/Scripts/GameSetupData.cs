@@ -78,8 +78,8 @@ public static class GameSetupData
     {
         switch (GetCharacter(playerIndex))
         {
-            case PlayerCharacterType.FastAlien: return 1.35f;
-            case PlayerCharacterType.SlowAlien: return 0.75f;
+            case PlayerCharacterType.FastAlien: return 1.3f;
+            case PlayerCharacterType.SlowAlien: return 0.65f;
             case PlayerCharacterType.BeginnerAlien: return 1.0f;
             default: return 1.0f;
         }
