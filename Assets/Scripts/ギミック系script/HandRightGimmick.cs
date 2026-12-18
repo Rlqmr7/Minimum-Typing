@@ -18,6 +18,20 @@ public class HandRightGimmick : MonoBehaviour
     public float minInterval = 5.0f;
     public float maxInterval = 5.0f;
 
+    [Header("警告表示設定（Consoleログ + UnityEvent）")]
+    [Tooltip("右手が現れる何秒前に警告を出すか（X秒前）")]
+    public float warningLeadTime = 1.5f;
+    [Tooltip("Consoleに出す警告メッセージ")]
+    public string warningMessage = "つかみがくるよ！";
+    [Tooltip("つかみ開始・消滅と同時に警告を終了するか")]
+    public bool hideWarningOnImpact = true;
+    [Tooltip("自動で消さない場合、警告を終わらせる秒数")]
+    public float warningDisplayDuration = 1.5f;
+    [Tooltip("警告が出たタイミングで呼ばれるイベント")]
+    public UnityEvent onWarningTriggered;
+    [Tooltip("警告が消えたタイミングで呼ばれるイベント")]
+    public UnityEvent onWarningEnded;
+
     [Header("出現・消滅・リポップ位置設定")]
     public GameObject handVisualTarget;
     public bool hideOnStart = true;
@@ -107,12 +121,14 @@ public class HandRightGimmick : MonoBehaviour
     private Coroutine loopCoroutine;
     private Coroutine hideCoroutine;
     private Coroutine grabCoroutine;
+    private Coroutine warningHideCoroutine;
 
     private HandState currentState = HandState.Hidden;
     private float lastGrabEndTime = -999f;
     private float trackingStartTime = 0f;
     private bool loggedSearchStart = false;
     private bool wasPlayerHiddenByCover = false;
+    private bool isWarningActive = false;
 
     private Transform grabbedPlayer;
     private Vector3 initialPos;
@@ -124,6 +140,7 @@ public class HandRightGimmick : MonoBehaviour
     public HandState CurrentState => currentState;
     public bool IsHandActive => currentState != HandState.Hidden;
     public bool IsGrabbing => currentState == HandState.CarryingToDrop;
+    public bool IsWarningActive => isWarningActive;
 
     private void Awake()
     {
@@ -138,6 +155,7 @@ public class HandRightGimmick : MonoBehaviour
         }
 
         SetGrabbingBool(false);
+        EndWarningImmediate();
 
         if (hideOnStart)
         {
@@ -165,6 +183,7 @@ public class HandRightGimmick : MonoBehaviour
     {
         StopLoop();
         StopAllActionCoroutines();
+        EndWarningImmediate();
         ReleaseGrabbedPlayer();
         SetGrabbingBool(false);
         currentState = HandState.Hidden;
@@ -325,6 +344,50 @@ public class HandRightGimmick : MonoBehaviour
         }
     }
 
+    private void TriggerWarning()
+    {
+        if (warningHideCoroutine != null)
+        {
+            StopCoroutine(warningHideCoroutine);
+            warningHideCoroutine = null;
+        }
+
+        isWarningActive = true;
+
+        if (!string.IsNullOrEmpty(warningMessage))
+        {
+            Debug.Log(warningMessage);
+        }
+
+        onWarningTriggered?.Invoke();
+
+        if (!hideWarningOnImpact && warningDisplayDuration > 0f)
+        {
+            warningHideCoroutine = StartCoroutine(EndWarningAfterDelayCoroutine(warningDisplayDuration));
+        }
+    }
+
+    private IEnumerator EndWarningAfterDelayCoroutine(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        EndWarningImmediate();
+    }
+
+    public void EndWarningImmediate()
+    {
+        if (warningHideCoroutine != null)
+        {
+            StopCoroutine(warningHideCoroutine);
+            warningHideCoroutine = null;
+        }
+
+        if (isWarningActive)
+        {
+            isWarningActive = false;
+            onWarningEnded?.Invoke();
+        }
+    }
+
     public void ShowHandNow()
     {
         StopAllActionCoroutines();
@@ -371,6 +434,7 @@ public class HandRightGimmick : MonoBehaviour
     public void HideHandNow()
     {
         StopAllActionCoroutines();
+        EndWarningImmediate();
         ReleaseGrabbedPlayer();
         SetGrabbingBool(false);
         ResetAnimatorTriggers();
@@ -447,6 +511,11 @@ public class HandRightGimmick : MonoBehaviour
         currentState = HandState.CarryingToDrop;
         grabbedPlayer = playerTransform;
         currentVelocity = Vector3.zero;
+
+        if (hideWarningOnImpact)
+        {
+            EndWarningImmediate();
+        }
 
         if (debugLog) Debug.Log($"[{name}] ({source}) つかみ開始 -> 対象: {grabbedPlayer.name}");
 
@@ -726,11 +795,29 @@ public class HandRightGimmick : MonoBehaviour
         transform.rotation = Quaternion.Slerp(transform.rotation, baseRot, tiltSmoothness * dt);
     }
 
+    private IEnumerator WaitWithWarning(float waitSeconds)
+    {
+        float clampedWait = Mathf.Max(0f, waitSeconds);
+        float lead = Mathf.Clamp(Mathf.Max(0f, warningLeadTime), 0f, clampedWait);
+        float beforeWarning = clampedWait - lead;
+
+        if (beforeWarning > 0f)
+        {
+            yield return new WaitForSeconds(beforeWarning);
+        }
+
+        if (lead > 0f)
+        {
+            TriggerWarning();
+            yield return new WaitForSeconds(lead);
+        }
+    }
+
     private IEnumerator LoopCoroutine()
     {
         if (startDelay > 0f)
         {
-            yield return new WaitForSeconds(startDelay);
+            yield return StartCoroutine(WaitWithWarning(startDelay));
         }
 
         while (true)
@@ -746,7 +833,7 @@ public class HandRightGimmick : MonoBehaviour
             float maxWait = Mathf.Max(minWait, Mathf.Max(minInterval, maxInterval));
             float waitTime = Random.Range(minWait, maxWait);
 
-            yield return new WaitForSeconds(waitTime);
+            yield return StartCoroutine(WaitWithWarning(waitTime));
         }
 
         loopCoroutine = null;
@@ -758,6 +845,7 @@ public class HandRightGimmick : MonoBehaviour
         hideCoroutine = null;
         if (currentState == HandState.Tracking)
         {
+            EndWarningImmediate();
             ResetAnimatorTriggers();
             SetGrabbingBool(false);
             currentState = HandState.Hidden;
