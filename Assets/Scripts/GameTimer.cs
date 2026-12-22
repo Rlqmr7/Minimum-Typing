@@ -120,11 +120,11 @@ public class GameTimer : MonoBehaviour
 
             if (minutes > 0)
             {
-                timerText.text = $"残り {minutes}m {seconds:00}s";
+                timerText.text = $"あと {minutes}m {seconds:00}s";
             }
             else
             {
-                timerText.text = $"残り {seconds}s";
+                timerText.text = $"あと {seconds}s";
             }
         }
     }

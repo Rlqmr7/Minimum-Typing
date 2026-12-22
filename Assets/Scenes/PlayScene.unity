@@ -15312,8 +15312,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278240767
-  m_fontColor: {r: 1, g: 0.7719991, b: 0, a: 1}
+    rgba: 4294293776
+  m_fontColor: {r: 0.063545614, g: 0.726035, b: 0.9622642, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -16382,7 +16382,7 @@ MonoBehaviour:
   fanOrigin: {fileID: 773946295}
   useObjectForward: 1
   customWindDirection: {x: 0, y: 0, z: 1}
-  maxWindSpeed: 15
+  maxWindSpeed: 40
   maxCloseWindSpeed: 4
   nearOriginDistance: 1.2
   nearOriginMultiplier: 0.3
@@ -18355,9 +18355,9 @@ MonoBehaviour:
   warningText: {fileID: 646749439}
   timeLimit: 150
   firstWarningSeconds: 30
-  firstWarningMessage: "\u6B8B\u308A30\u79D2"
+  firstWarningMessage: "\u3042\u306830\u79D2"
   secondWarningSeconds: 10
-  secondWarningMessage: "\u6B8B\u308A10\u79D2"
+  secondWarningMessage: "\u3042\u306810\u79D2"
   warningDisplayDuration: 3
   timeUpMessage: TIME UP
   timeUpDisplayDuration: 3
